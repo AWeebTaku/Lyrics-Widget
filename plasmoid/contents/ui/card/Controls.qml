@@ -30,9 +30,11 @@ Item {
         property bool active: false
         signal clicked()
         readonly property int size: primary ? Math.min(root.height, 40) : Math.min(root.height, 32)
-        width: size; height: size
+        // outer item is always the tallest button height so the Row centers smaller buttons on the play button
+        width: size; height: Math.min(root.height, 40)
         Rectangle {
-            anchors.fill: parent
+            anchors.centerIn: parent
+            width: b.size; height: b.size
             radius: width / 2
             visible: root.dockStyle !== 4 && !(root.dockStyle === 5 && !b.primary)
             color: root.dockStyle === 0 ? (ma.containsMouse ? "#40ffffff" : "#22ffffff")
@@ -46,7 +48,7 @@ Item {
         }
         Kirigami.Icon {
             anchors.centerIn: parent
-            width: parent.width * 0.52; height: width
+            width: b.size * 0.52; height: width
             source: b.icon
             color: root.dockStyle === 5 && b.primary ? "#101010" : b.active ? root.accent : root.iconColor
             opacity: ma.containsMouse || b.active || b.primary ? 1 : 0.85

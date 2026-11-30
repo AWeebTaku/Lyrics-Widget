@@ -2,6 +2,12 @@
 
 Each release's section is used for its GitHub release notes (`.github/workflows/release.yml`), so keep the heading as `## <version>`.
 
+## 3.0.1
+
+A small fix.
+
+- The play / pause button no longer sits higher than Previous and Next: the smaller buttons are centered on it.
+
 ## 3.0.0
 
 A big update to how looks work, a faster and clearer settings window, and fixes for the lyrics library and for skipping songs in Chrome.
