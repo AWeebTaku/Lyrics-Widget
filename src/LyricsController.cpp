@@ -408,6 +408,12 @@ void LyricsController::onTrackChanged()
 
     // The user's own library wins over everything: lyrics they saved, edited or retimed
     m_libraryStamp = 0;
+    {
+        const auto sl = m_store.songLang(key);
+        m_lang = sl.lang;
+        m_romanLang = sl.roman;
+        m_langStamp = sl.stamp;
+    }
     if (const auto lib = m_store.library(key)) {
         m_libraryStamp = lib->updated;
         if (lib->source == QLatin1String("none") && lib->synced.isEmpty() && lib->plain.isEmpty()) {
@@ -515,12 +521,14 @@ void LyricsController::beginLookup()
     // The player's text can hide which language version this is ("0 (zero)" for the English single).
     // The title in the track itself says, and so does YouTube's own title for the video.
     m_track.lang = Text::languageHint(m_track.title);
+    if (!m_lang.isEmpty())
+        m_track.lang = m_lang; // the user said which language this song is in
     if (m_track.lang.isEmpty() && m_host.contains(QLatin1String("youtube")) && !m_track.id.isEmpty()) {
         const QString k = m_key;
         fetchVideoTitle(m_track.id, [this, k](const QString &videoTitle) {
             if (k != m_key)
                 return;
-            m_track.lang = Text::languageHint(videoTitle);
+            m_track.lang = m_lang.isEmpty() ? Text::languageHint(videoTitle) : m_lang;
             startLookup();
         });
         return;
@@ -675,13 +683,18 @@ void LyricsController::apply(const StoredLyrics &s)
     for (const QString &l : std::as_const(m_srcText))
         for (const QChar ch : l)
             japaneseSong |= (ch.unicode() >= 0x3041 && ch.unicode() <= 0x30FF);
+    const QString target = romanTarget();
     m_localRoman.assign(m_srcText.size(), false);
     for (qsizetype i = 0; i < m_srcText.size(); ++i) {
+        if (target == QLatin1String("off")) { // the user wants the original text
+            m_srcRoman[i].clear();
+            continue;
+        }
         if (m_srcRoman[i] == m_srcText[i])
             m_srcRoman[i].clear();
         if (m_srcRoman[i].isEmpty()) {
             m_localRoman[i] = true; // not from the provider: the helper may do better
-            m_srcRoman[i] = Romanizer::line(m_srcText[i], japaneseSong);
+            m_srcRoman[i] = Romanizer::line(m_srcText[i], japaneseSong, target);
         }
     }
     // One lookup produces several answers (first one, then better ones). The helper's accurate romanization of
@@ -794,7 +807,10 @@ void LyricsController::romanizeKanji(bool force)
         m_kakasi.waitForFinished(200);
     }
     // A song counts as Japanese if any line has kana; then kanji-only lines are Japanese too.
-    bool japanese = false;
+    const QString target = romanTarget();
+    if (target == QLatin1String("off") || (!target.isEmpty() && target != QLatin1String("ja")))
+        return; // no romanization wanted, or for another language: the helper only reads Japanese
+    bool japanese = target == QLatin1String("ja");
     for (const QString &l : std::as_const(m_srcText))
         for (const QChar ch : l)
             japanese |= (ch.unicode() >= 0x3041 && ch.unicode() <= 0x30FF);
@@ -1297,7 +1313,7 @@ void LyricsController::checkLibrary()
 {
     if (m_key.isEmpty() || !m_lyricsEnabled || m_suspended)
         return;
-    if (m_store.libraryStamp(m_key) != m_libraryStamp) {
+    if (m_store.libraryStamp(m_key) != m_libraryStamp || m_store.songLang(m_key).stamp != m_langStamp) {
         m_key.clear();
         onTrackChanged();
     }

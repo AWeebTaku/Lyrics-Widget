@@ -261,6 +261,9 @@ private:
     int m_filled = 0;
     QString m_provider;
     bool m_metaSettled = false; // see onTrackChanged: the short wait for a song's artist is over
+    QString m_lang, m_romanLang;    // the user's choice for this song (library page): lyric language, romanization language
+    qint64 m_langStamp = 0;
+    QString romanTarget() const { return m_romanLang.isEmpty() ? m_lang : m_romanLang; } // "off", a language, or "" = by script
     qint64 m_libraryStamp = 0;      // 'updated' of the library entry in use, 0 = none
     QFileSystemWatcher m_dbWatch;   // the settings page edits the library: notice it without a restart
     QTimer m_dbDebounce;

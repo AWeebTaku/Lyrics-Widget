@@ -43,6 +43,7 @@ LyricsStore::LyricsStore()
     q.exec(QStringLiteral("ALTER TABLE library ADD COLUMN orig_title TEXT"));
     q.exec(QStringLiteral("ALTER TABLE library ADD COLUMN orig_artist TEXT"));
     q.exec(QStringLiteral("ALTER TABLE library ADD COLUMN words TEXT"));
+    q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS song_lang(key TEXT PRIMARY KEY, lang TEXT, roman TEXT, updated INTEGER)"));
     q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS wins(artist TEXT, provider TEXT, n INTEGER, PRIMARY KEY(artist, provider))"));
 }
 
@@ -274,6 +275,40 @@ void LyricsStore::putLibrary(const LibraryEntry &e)
     q.addBindValue(e.origTitle);
     q.addBindValue(e.origArtist);
     q.addBindValue(e.words);
+    q.exec();
+}
+
+LyricsStore::SongLang LyricsStore::songLang(const QString &key)
+{
+    SongLang r;
+    if (!m_db.isOpen() || key.isEmpty())
+        return r;
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("SELECT lang, roman, updated FROM song_lang WHERE key=?"));
+    q.addBindValue(key);
+    if (q.exec() && q.next()) {
+        r.lang = q.value(0).toString();
+        r.roman = q.value(1).toString();
+        r.stamp = q.value(2).toLongLong();
+    }
+    return r;
+}
+
+void LyricsStore::setSongLang(const QString &key, const QString &lang, const QString &roman)
+{
+    if (!m_db.isOpen() || key.isEmpty())
+        return;
+    QSqlQuery q(m_db);
+    if (lang.isEmpty() && roman.isEmpty()) {
+        q.prepare(QStringLiteral("DELETE FROM song_lang WHERE key=?"));
+        q.addBindValue(key);
+    } else {
+        q.prepare(QStringLiteral("INSERT OR REPLACE INTO song_lang(key, lang, roman, updated) VALUES(?,?,?,?)"));
+        q.addBindValue(key);
+        q.addBindValue(lang);
+        q.addBindValue(roman);
+        q.addBindValue(QDateTime::currentMSecsSinceEpoch());
+    }
     q.exec();
 }
 

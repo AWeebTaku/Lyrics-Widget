@@ -211,5 +211,19 @@ int main()
     }
 
     std::printf(failures ? "%d check(s) failed\n" : "all checks passed\n", failures);
+    // Romanization of other scripts (ICU Any-Latin, plain ASCII out)
+    {
+        auto r = [](const char *u) { return Romanizer::line(QString::fromUtf8(u)); };
+        std::printf("ru: %s\nel: %s\nar: %s\nhe: %s\nth: %s\nhi: %s\nko: %s\nzh: %s\n",
+                    qPrintable(r("Я люблю тебя")), qPrintable(r("Σ'αγαπώ")), qPrintable(r("أحبك كثيرا")),
+                    qPrintable(r("אני אוהב אותך")), qPrintable(r("ฉันรักเธอ")), qPrintable(r("मैं तुमसे प्यार करता हूँ")),
+                    qPrintable(r("사랑해")), qPrintable(r("我爱你")));
+        CHECK(r("Я люблю тебя") == QStringLiteral("Ya lyublyu tebya"));
+        CHECK(!r("Σ'αγαπώ").isEmpty());
+        CHECK(!r("ฉันรักเธอ").isEmpty());
+        CHECK(!r("मैं तुमसे प्यार करता हूँ").isEmpty());
+        CHECK(r("Hello world").isEmpty()); // Latin needs nothing
+        CHECK(r("Café del mar").isEmpty()); // accents alone are not another script
+    }
     return failures ? 1 : 0;
 }

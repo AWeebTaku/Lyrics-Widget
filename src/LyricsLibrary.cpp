@@ -95,6 +95,14 @@ void LyricsLibrary::onTrack()
     const bool had = m_saved;
     const auto entry = key.isEmpty() ? std::nullopt : m_store.library(key);
     // a cover's original name was saved with the song: the tick comes back with it; else it was the last song's
+    {
+        const auto sl = m_store.songLang(key);
+        if (sl.lang != m_lang || sl.roman != m_romanLang) {
+            m_lang = sl.lang;
+            m_romanLang = sl.roman;
+            emit langChanged();
+        }
+    }
     m_origTitle = entry ? entry->origTitle : QString();
     m_origArtist = entry ? entry->origArtist : QString();
     // the word times the editor starts from: the providers' (cache), the user's own over them
@@ -116,6 +124,19 @@ void LyricsLibrary::onTrack()
     emit trackChanged();
     if (had != m_saved)
         emit savedChanged();
+}
+
+void LyricsLibrary::setLanguages(const QString &lyric, const QString &roman)
+{
+    if (m_key.isEmpty()) {
+        setStatus(tr("Play the song first."));
+        return;
+    }
+    m_store.setSongLang(m_key, lyric, roman);
+    m_lang = lyric;
+    m_romanLang = roman;
+    emit langChanged();
+    setStatus(tr("Language saved. The widget uses it now."));
 }
 
 QString LyricsLibrary::load()

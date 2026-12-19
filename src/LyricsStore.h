@@ -59,6 +59,12 @@ public:
     void putLibrary(const LibraryEntry &e);
     void removeLibrary(const QString &key);
 
+    // The user's choice of a song's lyric language and of the language its romanization is made for ("" = automatic,
+    // romanization "off" = show the original). Kept apart from the library: it needs no saved lyrics.
+    struct SongLang { QString lang, roman; qint64 stamp = 0; };
+    SongLang songLang(const QString &key);
+    void setSongLang(const QString &key, const QString &lang, const QString &roman);
+
 private:
     QString m_conn;
     QSqlDatabase m_db;

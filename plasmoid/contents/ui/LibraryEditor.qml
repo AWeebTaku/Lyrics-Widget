@@ -362,6 +362,52 @@ Item {
             }
             QQC2.TextField { id: origTitle; visible: lib.coverMode; Layout.fillWidth: true; placeholderText: i18n("Original title") }
             QQC2.TextField { id: origArtist; visible: lib.coverMode; Layout.fillWidth: true; placeholderText: i18n("Original artist") }
+
+            QQC2.Label { text: i18n("Language"); font.weight: Font.DemiBold; font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * T.sectionScale) }
+            GridLayout {
+                id: langBox
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: Kirigami.Units.smallSpacing
+                enabled: lib.hasSong
+                // value "" = automatic. The same languages are offered for both boxes; the romanization box also has Off.
+                readonly property var langs: [
+                    { text: i18n("Automatic"), value: "" },
+                    { text: i18n("English"), value: "en" }, { text: i18n("Japanese"), value: "ja" },
+                    { text: i18n("Korean"), value: "ko" }, { text: i18n("Chinese"), value: "zh" },
+                    { text: i18n("Russian"), value: "ru" }, { text: i18n("Greek"), value: "el" },
+                    { text: i18n("Arabic"), value: "ar" }, { text: i18n("Hebrew"), value: "he" },
+                    { text: i18n("Thai"), value: "th" }, { text: i18n("Hindi"), value: "hi" }]
+                readonly property var romans: [{ text: i18n("Same as the lyrics"), value: "" }]
+                    .concat(langs.slice(2), [{ text: i18n("Off (show the original)"), value: "off" }])
+                function indexOf(model, v) { for (let i = 0; i < model.length; ++i) if (model[i].value === v) return i; return 0 }
+
+                QQC2.Label { text: i18n("Lyrics are in") }
+                QQC2.ComboBox {
+                    id: lyricLangBox
+                    Layout.fillWidth: true
+                    model: langBox.langs
+                    textRole: "text"
+                    currentIndex: langBox.indexOf(langBox.langs, lib.lyricLang)
+                    onActivated: lib.setLanguages(langBox.langs[currentIndex].value, lib.romanLang)
+                }
+                QQC2.Label { text: i18n("Romanize as") }
+                QQC2.ComboBox {
+                    id: romanLangBox
+                    Layout.fillWidth: true
+                    model: langBox.romans
+                    textRole: "text"
+                    currentIndex: langBox.indexOf(langBox.romans, lib.romanLang)
+                    onActivated: lib.setLanguages(lib.lyricLang, langBox.romans[currentIndex].value)
+                }
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 0.9)
+                text: i18n("Applies to this song at once, saved or not. The language also steers the lyrics search; the romanization shows the lines in Latin letters.")
+            }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing

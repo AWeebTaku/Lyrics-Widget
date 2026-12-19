@@ -33,6 +33,13 @@ public:
     // the original's name saved with a cover: shown again when the song comes back
     Q_PROPERTY(QString origTitle READ origTitle NOTIFY trackChanged)
     Q_PROPERTY(QString origArtist READ origArtist NOTIFY trackChanged)
+    // the user's choice of this song's lyric language and of the language the shown romanization is made for
+    // ("" = automatic; the romanization may also be "off")
+    Q_PROPERTY(QString lyricLang READ lyricLang NOTIFY langChanged)
+    Q_PROPERTY(QString romanLang READ romanLang NOTIFY langChanged)
+    QString lyricLang() const { return m_lang; }
+    QString romanLang() const { return m_romanLang; }
+    Q_INVOKABLE void setLanguages(const QString &lyric, const QString &roman);
     Q_PROPERTY(QString words READ words NOTIFY trackChanged) // karaoke word times of this song (JSON), see LibraryEntry
     QString words() const { return m_words; }
     QString origTitle() const { return m_origTitle; }
@@ -80,6 +87,7 @@ public:
 
 signals:
     void coverModeChanged();
+    void langChanged();
     void trackChanged();
     void savedChanged();
     void statusChanged();
@@ -93,6 +101,7 @@ private:
     LyricsStore m_store;
     LyricsFetcher m_fetcher;
     Track m_track;
+    QString m_lang, m_romanLang;
     QString m_key, m_status, m_origTitle, m_origArtist, m_words;
     bool m_saved = false, m_ignored = false, m_busy = false, m_any = false;
     QString m_sites;

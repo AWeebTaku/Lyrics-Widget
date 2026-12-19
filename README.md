@@ -5,7 +5,7 @@
 <!-- badges:end -->
 
 Synced lyrics on your desktop for **Spotify** and for **YouTube / YouTube Music in a browser**. It also has an audio
-visualizer, a media card, romanization of Japanese, Korean and Chinese, and colors taken from the album cover. It is a native
+visualizer, a media card, romanization of Japanese, Korean, Chinese, Russian, Greek, Arabic, Hebrew, Thai and Hindi, and colors taken from the album cover. It is a native
 Plasma widget: QML for the interface, a C++ plugin for everything else.
 
 Website: <https://aweebtaku.github.io/Lyrics-Widget/> (the source is `docs/index.html`). See also the [gallery of looks](docs/gallery.md).
@@ -18,7 +18,7 @@ Website: <https://aweebtaku.github.io/Lyrics-Widget/> (the source is `docs/index
   keys.
 - **Your own lyrics.** A `.lrc` file beside the song, a folder of `.lrc` files, or lyrics stored in MP3 and FLAC tags are
   used before any online lookup.
-- **Romanization** of Japanese, Korean and Chinese lines, replacing the original line.
+- **Romanization** of Japanese, Korean, Chinese, Russian, Greek, Arabic, Hebrew, Thai and Hindi lines, replacing the original line. The lyrics library lets you set a song's language and romanization language.
 - **Karaoke effect** (off by default): the words of the current line light up as they are sung.
 - **Lyrics library:** fetch, edit, retime and save lyrics. Saved lyrics win over every provider.
 - **Audio visualizer** with 23 styles (bars, wave, blocks, LED meter, mountain, oscilloscope, orb, ribbon, plasma, terrain,

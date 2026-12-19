@@ -13,6 +13,20 @@ bool isHangul(char16_t c) { return (c >= 0xAC00 && c <= 0xD7A3); }
 bool isKana(char16_t c) { return c >= 0x3041 && c <= 0x30FF; }
 bool isHan(char16_t c) { return (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF); }
 
+// Any other script ICU can transliterate (Cyrillic, Greek, Arabic, Hebrew, Thai, Devanagari, Bengali, Tamil, ...)
+bool isOtherScript(QChar c)
+{
+    if (!c.isLetter())
+        return false;
+    switch (c.script()) {
+    case QChar::Script_Latin: case QChar::Script_Common: case QChar::Script_Inherited:
+    case QChar::Script_Han: case QChar::Script_Hiragana: case QChar::Script_Katakana: case QChar::Script_Hangul:
+        return false;
+    default:
+        return true;
+    }
+}
+
 QString hangul(const QString &s)
 {
     static const char *const L[] = {"g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s",
@@ -101,14 +115,26 @@ QString Romanizer::cleanRoman(QString r)
     return r.simplified();
 }
 
-QString Romanizer::line(const QString &textIn, bool japaneseSong)
+QString Romanizer::line(const QString &textIn, bool japaneseSong, const QString &lang)
 {
     const QString text = textIn;
-    bool ko = false, kana = false, han = false;
+    bool ko = false, kana = false, han = false, other = false;
     for (const QChar c : text) {
+        other |= isOtherScript(c);
         ko |= isHangul(c.unicode());
         kana |= isKana(c.unicode());
         han |= isHan(c.unicode());
+    }
+    if (lang == QLatin1String("ja")) {
+        ko = other = false;
+        japaneseSong = true;
+    } else if (lang == QLatin1String("ko")) {
+        kana = han = other = false;
+    } else if (lang == QLatin1String("zh")) {
+        ko = kana = other = false;
+        japaneseSong = false;
+    } else if (!lang.isEmpty()) { // any other language: its own script only
+        ko = kana = han = false;
     }
     QString r;
     if (ko)
@@ -117,6 +143,23 @@ QString Romanizer::line(const QString &textIn, bool japaneseSong)
         r = cleanRoman(transliterate(u"Katakana-Latin; Hiragana-Latin", prepareJapanese(text)));
     else if (han && !kana && !japaneseSong)
         r = transliterate(u"Han-Latin", text);
+    else if (other && !han && !kana) {
+        // Cyrillic and Greek have sound-based rules (Я = Ya); everything else goes through the generic converter.
+        bool cyr = false, grc = false;
+        for (const QChar c : text) {
+            cyr |= c.script() == QChar::Script_Cyrillic;
+            grc |= c.script() == QChar::Script_Greek;
+        }
+        // Lower-cased first: a lone capital "Я" would come out as "YA"; the first letter is capitalized again after.
+        const QString low = text.toLower();
+        r = cyr ? transliterate(u"Russian-Latin/BGN; Latin-ASCII", low)
+          : grc ? transliterate(u"Greek-Latin/UNGEGN; Latin-ASCII", low)
+                : transliterate(u"Any-Latin; Latin-ASCII", text);
+        if ((cyr || grc) && !r.isEmpty() && text.at(0).isUpper())
+            r[0] = r.at(0).toUpper();
+        if (r.isEmpty())
+            r = transliterate(u"Any-Latin; Latin-ASCII", text);
+    }
     r = r.simplified();
     return r == text ? QString() : r;
 }
