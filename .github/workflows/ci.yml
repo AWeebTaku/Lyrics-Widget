@@ -1,0 +1,20 @@
+# Runs the JS tests and checks the shell scripts on every push to main and on every pull request.
+# (The C++ tests need Qt and run with: cmake -B build -S . -DBUILD_TESTS=ON && ctest --test-dir build)
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JS tests (layouts, presets, settings, visualizer styles)
+        run: for t in tests/*.test.js; do echo "== $t"; node "$t"; done
+      - name: The generated settings pages are up to date
+        run: node tools/gen-settings.js && git diff --exit-code -- plasmoid/contents/ui
+      - name: Shell scripts parse
+        run: for f in packaging/release/*.sh scripts/*.sh; do bash -n "$f"; done

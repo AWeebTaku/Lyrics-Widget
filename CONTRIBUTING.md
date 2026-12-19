@@ -13,7 +13,7 @@ See "For developers" in the [README](README.md). In short:
 
 ```
 ./scripts/build.sh                                  # whole widget, installed into /usr (asks for sudo)
-node tests/settings.test.js                 # also layouts.test.js and presets.test.js
+node tests/settings.test.js                 # also layouts, presets and viz tests
 cmake -B build -S . -G Ninja -DBUILD_TESTS=ON && cmake --build build && ctest --test-dir build
 ```
 

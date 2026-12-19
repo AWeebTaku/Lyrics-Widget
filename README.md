@@ -281,10 +281,10 @@ extension/   browser extension (Manifest V3): the YouTube Music queue and the Ne
 romaji/      the MeCab + UniDic helper run in the private Python environment
 examples/    example visualizers, seek bars and buttons you can copy
 scripts/     build.sh (build and install from this folder), uninstall.sh, setup-romaji.sh, doctor.sh (checks a system)
-packaging/   arch/PKGBUILD for Arch Linux; release/lyric-widget.sh, the one-file installer, updater and uninstaller attached to
-             each release, and notes.py, which writes the release notes
+packaging/   arch/PKGBUILD (build from git); release/: lyric-widget.sh, the one-file installer, updater and uninstaller attached to
+             each release, PKGBUILD and build-arch.sh (the ready-built Arch package), and notes.py (the release notes)
 docs/        the website (index.html and its pictures), the gallery, and the guide to writing your own styles
-tests/       table-driven checks of lyric matching, layouts, presets and settings
+tests/       table-driven checks of lyric matching, layouts, presets, settings and the visualizer styles
 tools/       gen-settings.js (writes the settings pages), gallery/ (renders the look pictures)
 .github/     issue and pull request templates, workflows/release.yml (publishes a release from a version tag)
 ```
