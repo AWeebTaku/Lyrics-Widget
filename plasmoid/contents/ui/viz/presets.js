@@ -5,7 +5,6 @@
 
 // every setting a preset may carry, with its default and type. A preset always sets all of them (missing ones take
 // the default), so applying one never leaves traces of the one before.
-const PANEL_RADIUS = 20   // the widget's corner radius default (config/main.xml)
 const num = (def, min, max) => ({ def: def, type: "number", min: min, max: max })
 const bool = def => ({ def: def, type: "boolean" })
 const real = (def, min, max) => ({ def: def, type: "number", real: true, min: min, max: max })     // not rounded to a whole number
@@ -34,7 +33,7 @@ const keys = {
     // the card
     showCard: bool(false), showLyrics: bool(true), layoutMode: num(2, 2, 11), cardSurface: num(0, 0, 6),
     panelColor: { def: "#a0101018", type: "string", pattern: /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/ },
-    surfaceBlur: num(40, 0, 100), surfaceDim: num(35, 0, 100), panelRadius: num(PANEL_RADIUS, 0, 200), surfaceGrain: num(0, 0, 100),
+    surfaceBlur: num(40, 0, 100), surfaceDim: num(35, 0, 100), panelRadius: num(0, 0, 200), surfaceGrain: num(0, 0, 100),
     surfaceShadow: bool(false), surfaceEdge: bool(true),
     artShape: num(1, 0, 5), artSize: num(96, 32, 400), artBorder: num(0, 0, 8), artGlow: num(0, 0, 100),
     artTilt: bool(false), artReflect: bool(false), artGreyPaused: bool(false), artSpin: bool(true), artClick: num(0, 0, 2),

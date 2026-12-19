@@ -3,7 +3,7 @@
 const fs = require("fs");
 const ui = __dirname + "/../plasmoid/contents/ui/";
 const xml = fs.readFileSync(__dirname + "/../plasmoid/contents/config/main.xml", "utf8");
-const M = new Function(fs.readFileSync(ui + "settings/model.js", "utf8").replace(".pragma library", "") + ";return {pages, pageKeys, rowKeys, whenMet, flows, flowValues}")();
+const M = new Function(fs.readFileSync(ui + "settings/model.js", "utf8").replace(".pragma library", "") + ";return {pages, pageKeys, rowKeys, whenMet, managedBy, flows, flowValues}")();
 let failures = 0;
 function check(c, msg) { if (!c) { ++failures; console.log("FAIL", msg); } }
 
@@ -14,7 +14,7 @@ for (const m of xml.matchAll(/<entry name="(\w+)" type="(\w+)">([\s\S]*?)<\/entr
 // which main.xml types a row type may store in
 const stores = { bool: ["Bool"], int: ["Int"], real: ["Double"], color: ["String"], text: ["String"], file: ["String"], font: ["String"],
                  flow: ["Int"], palette: ["Int"], pair: ["Int"], align: ["Int"], colors: ["String"], eq: ["StringList"], source: ["String"], sites: ["String"] };
-const noKey = ["presets", "part", "layouttools", "spotify", "queuecheck", "browsercheck", "browser", "info"];
+const noKey = ["presets", "part", "layouttools", "spotify", "queuecheck", "browsercheck", "browser", "info", "managed"];
 const seenKeys = {};
 const pageFiles = { general: "configGeneral.qml", lyrics: "configLyrics.qml", visualizer: "configVisualizer.qml", audio: "configAudio.qml",
                     card: "configCard.qml", looks: "configLooks.qml", sources: "configAccounts.qml" };
@@ -160,3 +160,21 @@ for (const [k, spec] of Object.entries(P.keys)) {
 }
 if (failures) process.exit(1);
 console.log("settings: ok");
+
+// which settings the card takes over (the "managed in Card" notices)
+{
+    const g = o => k => o[k];
+    check(M.managedBy("lyrics", g({ showCard: true })) && !M.managedBy("lyrics", g({ showCard: false })), "managedBy: the card places the lyrics");
+    check(M.managedBy("viz", g({ showCard: true, layoutMode: 2 })) && !M.managedBy("viz", g({ showCard: true, layoutMode: 4 })) && !M.managedBy("viz", g({ showCard: true, layoutMode: 11 })), "managedBy: Inline and Icon leave the visualizer to its own settings");
+    check(!M.managedBy("viz", g({ showCard: false, showLyrics: true, showVisualizer: true })), "managedBy: no card, the visualizer's own settings apply");
+    check(M.managedBy("vizfill", g({ showCard: false, showLyrics: false, showVisualizer: true })) && !M.managedBy("vizfill", g({ showCard: false, showLyrics: true, showVisualizer: true })), "managedBy: the visualizer alone fills the widget");
+}
+
+// the background and glow settings are on the General page, and only there
+{
+    const keysOf = id => M.pages.find(p => p.id === id).sections.flatMap(x => x.rows).flatMap(r => M.rowKeys(r));
+    for (const k of ["cardSurface", "panelColor", "surfaceBlur", "panelRadius", "panelGlow", "ambientGlow"]) {
+        check(keysOf("general").includes(k), `General has the background setting ${k}`);
+        for (const id of ["lyrics", "visualizer", "card"]) check(!keysOf(id).includes(k), `${id} no longer has ${k}`);
+    }
+}

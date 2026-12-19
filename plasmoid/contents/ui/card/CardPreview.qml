@@ -73,18 +73,30 @@ Item {
         transformOrigin: Item.TopLeft
         clip: true
 
-        Rectangle { anchors.fill: parent; radius: 6; gradient: Gradient { GradientStop { position: 0; color: "#2f4a78" } GradientStop { position: 1; color: "#7a4a6a" } } }   // a stand-in wallpaper
+        Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#2f4a78" } GradientStop { position: 1; color: "#7a4a6a" } } }   // a stand-in wallpaper
         CardSurface {
-            x: root.g.surface ? root.g.surface.x : 0; y: root.g.surface ? root.g.surface.y : 0
-            width: root.g.surface ? root.g.surface.w : 0; height: root.g.surface ? root.g.surface.h : 0
-            visible: root.g.surface !== null
-            opacity: root.g.opacity.surface ?? 1
+            x: root.g.backdrop ? root.g.backdrop.x : 0; y: root.g.backdrop ? root.g.backdrop.y : 0
+            width: root.g.backdrop ? root.g.backdrop.w : 0; height: root.g.backdrop ? root.g.backdrop.h : 0
+            visible: root.g.backdrop !== null
             type: root.s.cardSurface ?? 0
             source: root.player.artUrl
             coverColors: root.coverCols
             accent: root.accent
             tint: root.s.panelColor ?? "#a0101018"
-            blur: root.s.surfaceBlur ?? 40; dim: root.s.surfaceDim ?? 35; radius: root.s.panelRadius ?? 20
+            blur: root.s.surfaceBlur ?? 40; dim: root.s.surfaceDim ?? 35; radius: root.s.panelRadius ?? 0
+            grain: root.s.surfaceGrain ?? 0; shadow: root.s.surfaceShadow ?? false; edge: root.s.surfaceEdge ?? true
+        }
+        CardSurface {
+            x: root.g.surface ? root.g.surface.x : 0; y: root.g.surface ? root.g.surface.y : 0
+            width: root.g.surface ? root.g.surface.w : 0; height: root.g.surface ? root.g.surface.h : 0
+            visible: root.g.surface !== null
+            opacity: root.g.opacity.surface ?? 1
+            type: (root.s.cardSurface ?? 0) !== 0 ? root.s.cardSurface : 1
+            source: root.player.artUrl
+            coverColors: root.coverCols
+            accent: root.accent
+            tint: root.s.panelColor ?? "#a0101018"
+            blur: root.s.surfaceBlur ?? 40; dim: root.s.surfaceDim ?? 35; radius: root.s.cardPanelRadius ?? 0
             grain: root.s.surfaceGrain ?? 0; shadow: root.s.surfaceShadow ?? false; edge: root.s.surfaceEdge ?? true
         }
         VizPreview {

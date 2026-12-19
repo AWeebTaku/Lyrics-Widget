@@ -18,28 +18,8 @@ KCM.SimpleKCM {
     property int cfg_cardAccentSourceDefault
     property string cfg_customAccent
     property string cfg_customAccentDefault
-    property int cfg_cardSurface
-    property int cfg_cardSurfaceDefault
-    property string cfg_panelColor
-    property string cfg_panelColorDefault
-    property int cfg_surfaceBlur
-    property int cfg_surfaceBlurDefault
-    property int cfg_surfaceDim
-    property int cfg_surfaceDimDefault
-    property bool cfg_compositorGlass
-    property bool cfg_compositorGlassDefault
-    property int cfg_panelRadius
-    property int cfg_panelRadiusDefault
-    property int cfg_surfaceGrain
-    property int cfg_surfaceGrainDefault
-    property bool cfg_surfaceShadow
-    property bool cfg_surfaceShadowDefault
-    property bool cfg_surfaceEdge
-    property bool cfg_surfaceEdgeDefault
-    property int cfg_panelGlow
-    property int cfg_panelGlowDefault
-    property int cfg_ambientGlow
-    property int cfg_ambientGlowDefault
+    property int cfg_cardPanelRadius
+    property int cfg_cardPanelRadiusDefault
     property int cfg_artShape
     property int cfg_artShapeDefault
     property int cfg_artFormat

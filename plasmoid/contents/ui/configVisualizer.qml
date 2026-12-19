@@ -66,6 +66,8 @@ KCM.SimpleKCM {
     property string cfg_inactiveBlockColorsDefault
     property int cfg_vizColorFlow
     property int cfg_vizColorFlowDefault
+    property int cfg_vizVivid
+    property int cfg_vizVividDefault
     property bool cfg_vizColorByLevel
     property bool cfg_vizColorByLevelDefault
     property int cfg_vizGlow

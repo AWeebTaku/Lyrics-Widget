@@ -15,12 +15,12 @@ Item {
     property color tint: "#cc1c2030"
     property int blur: 40             // 0..100
     property int dim: 35              // 0..100
-    property int radius: 14
+    property int radius: 0               // square unless the settings ask for rounded corners
     property int grain: 0             // 0..100
     property bool shadow: false
     property bool edge: true
     property bool calm: false
-    visible: type !== 0
+    visible: type !== 0     // (None draws nothing: no edge, shade or grain either)
 
     function pal(i, fallback) { return root.coverColors && root.coverColors.length > i ? root.coverColors[i] : fallback }
 
@@ -137,21 +137,21 @@ Item {
 
     // inner shadow along the bottom, and a light edge
     Rectangle {
-        anchors.fill: parent; radius: root.radius; visible: root.shadow
+        anchors.fill: parent; radius: root.radius; visible: root.type !== 0 && root.shadow
         gradient: Gradient {
             GradientStop { position: 0.55; color: "#00000000" }
             GradientStop { position: 1; color: "#66000000" }
         }
     }
     Rectangle {
-        anchors.fill: parent; radius: root.radius; visible: root.edge
+        anchors.fill: parent; radius: root.radius; visible: root.type !== 0 && root.edge
         color: "transparent"; border.width: 1; border.color: "#2effffff"
     }
 
     // film grain
     ShaderEffect {
         anchors.fill: parent
-        visible: root.grain > 0
+        visible: root.type !== 0 && root.grain > 0
         property real amount: root.grain / 100
         property size size: Qt.size(width, height)
         fragmentShader: "grain.frag.qsb"

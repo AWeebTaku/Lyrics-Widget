@@ -21,7 +21,10 @@
       <default>#a0101018</default>
     </entry>
     <entry name="panelRadius" type="Int">
-      <default>20</default>
+      <default>0</default>
+    </entry>
+    <entry name="cardPanelRadius" type="Int">
+      <default>0</default>
     </entry>
     <entry name="showPanel" type="Bool">
       <default>true</default>
@@ -646,6 +649,9 @@
     </entry>
     <entry name="vizColorFlow" type="Int">
       <default>0</default>
+    </entry>
+    <entry name="vizVivid" type="Int">
+      <default>80</default>
     </entry>
     <entry name="hoverButtons" type="Bool">
       <default>true</default>

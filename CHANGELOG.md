@@ -6,6 +6,19 @@ Each release's section is used for its GitHub release notes (`.github/workflows/
 
 - Romanization now covers more languages: Russian, Greek, Arabic, Hebrew, Thai, Hindi and other scripts, besides Japanese, Korean and Chinese.
 - The lyrics library has a **Language** section: pick the song's lyric language and the language its romanization is made for (or turn romanization off for that song).
+- On the Card page, a part's X, Y, Width and Height are now a percentage of the widget's own size (not pixels), and a moved or resized part keeps that share when the widget is resized.
+- The Lyrics and Visualizer position settings show a small "managed in the Card page" notice, and hide the settings that do not apply, while the card places those parts.
+- The background and glow settings moved to the General page and apply with or without the card; the Card page has a separate, optional **Card panel** (show, place, size, opacity) that no longer hides or moves the widget's background.
+- Background None now draws nothing at all: the light edge, bottom shade and film grain no longer leave a box around the widget.
+- Card page: every part has **Margin** and **Padding** (top, right, bottom, left, in % of the widget) next to its X, Y, Width and Height, and the position guide explains them.
+- Card parts can no longer reach past the widget: X + Width and Y + Height stop at 100 %, and an older, larger edit is cut to the widget.
+- Card page: a part's X, Y, Width and Height are now stored as exact shares of the widget, so 0 / 0 / 100 % / 100 % is the whole widget at any size (before, it was measured against the layout's default size and could land elsewhere on a wider or flatter widget).
+- Corner radius is its own setting for the widget's background (General) and for the card panel (Card), both Square by default.
+- Card page: Width and Height count from X and Y to the widget's edge, so 100 % always reaches the right or bottom edge. Number boxes are plain text fields with - and + buttons: typing no longer gets rewritten.
+- A fixed-size widget fills the whole area Plasma gives it, so its background and visualizer reach the real edges.
+- Card page: the corner buttons and the sync row now fill their box like every other part: Width, Height and Opacity can be set, and the buttons and the sync text grow or shrink to fit.
+- Visualizer: the cover's colors are pushed toward a saturated mid tone on the bars and waves (they were the soft, light tones made for text). New setting Visualizer, Colors, **Cover color strength** (80 % by default, 0 = as before).
+- Sparkles and Gravity sparks: the bars under the sparks are drawn much stronger (85 % instead of 35 % opacity), so their color shows.
 
 ## 3.0.1
 

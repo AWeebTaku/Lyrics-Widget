@@ -11,8 +11,8 @@ QQC2.ScrollView {
     implicitHeight: 100
     contentWidth: availableWidth
     clip: true
-    readonly property var keys: ["showLyrics","showVisualizer","showCard","sizeMode","widthPx","heightPx","hideWhenNothingPlaying","hideAfterSec","pauseOnFullScreenWindow","pauseOnMaximizedWindow","reducedMotion","batterySaver","simpleRender","idleThrottle","dimWhenPaused"]
-    readonly property var defaults: ({"showLyrics":true,"showVisualizer":false,"showCard":false,"sizeMode":0,"widthPx":760,"heightPx":220,"hideWhenNothingPlaying":false,"hideAfterSec":0,"pauseOnFullScreenWindow":true,"pauseOnMaximizedWindow":false,"reducedMotion":false,"batterySaver":false,"simpleRender":false,"idleThrottle":true,"dimWhenPaused":false})
+    readonly property var keys: ["showLyrics","showVisualizer","showCard","cardSurface","panelColor","surfaceBlur","surfaceDim","panelRadius","compositorGlass","surfaceGrain","surfaceShadow","surfaceEdge","panelGlow","ambientGlow","sizeMode","widthPx","heightPx","hideWhenNothingPlaying","hideAfterSec","pauseOnFullScreenWindow","pauseOnMaximizedWindow","reducedMotion","batterySaver","simpleRender","idleThrottle","dimWhenPaused"]
+    readonly property var defaults: ({"showLyrics":true,"showVisualizer":false,"showCard":false,"cardSurface":0,"panelColor":"#a0101018","surfaceBlur":40,"surfaceDim":35,"panelRadius":0,"compositorGlass":false,"surfaceGrain":0,"surfaceShadow":false,"surfaceEdge":true,"panelGlow":0,"ambientGlow":0,"sizeMode":0,"widthPx":760,"heightPx":220,"hideWhenNothingPlaying":false,"hideAfterSec":0,"pauseOnFullScreenWindow":true,"pauseOnMaximizedWindow":false,"reducedMotion":false,"batterySaver":false,"simpleRender":false,"idleThrottle":true,"dimWhenPaused":false})
 
     property bool cfg_showLyrics
     property bool cfg_showLyricsDefault
@@ -20,6 +20,28 @@ QQC2.ScrollView {
     property bool cfg_showVisualizerDefault
     property bool cfg_showCard
     property bool cfg_showCardDefault
+    property int cfg_cardSurface
+    property int cfg_cardSurfaceDefault
+    property string cfg_panelColor
+    property string cfg_panelColorDefault
+    property int cfg_surfaceBlur
+    property int cfg_surfaceBlurDefault
+    property int cfg_surfaceDim
+    property int cfg_surfaceDimDefault
+    property int cfg_panelRadius
+    property int cfg_panelRadiusDefault
+    property bool cfg_compositorGlass
+    property bool cfg_compositorGlassDefault
+    property int cfg_surfaceGrain
+    property int cfg_surfaceGrainDefault
+    property bool cfg_surfaceShadow
+    property bool cfg_surfaceShadowDefault
+    property bool cfg_surfaceEdge
+    property bool cfg_surfaceEdgeDefault
+    property int cfg_panelGlow
+    property int cfg_panelGlowDefault
+    property int cfg_ambientGlow
+    property int cfg_ambientGlowDefault
     property int cfg_sizeMode
     property int cfg_sizeModeDefault
     property int cfg_widthPx

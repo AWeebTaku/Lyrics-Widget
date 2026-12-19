@@ -29,6 +29,9 @@ Item {
         if (r.panel && !inPanel) return false
         if (r.type === "part" && !Layouts.partsFor(kcm.cfg_layoutMode ?? 2).some(p => p.id === r.part)) return false      // the layout in use has no such part
         if (!Model.whenMet(r.when, k => kcm["cfg_" + k])) return false
+        const get = k => Plasmoid.configuration[k]
+        if (r.type === "managed") return Model.managedBy(r.managed, get)       // the notice shows only while the card takes over
+        if (r.hideWhen && [].concat(r.hideWhen).some(h => Model.managedBy(h, get))) return false
         return !searching || titleHit || rowHit(r)
     }
     readonly property int count: section.rows.filter(r => shown(r)).length
