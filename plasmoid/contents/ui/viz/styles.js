@@ -291,8 +291,8 @@ function stepParticles(c, gravity) {
 }
 function particles(ctx, c, gravity) {
     stepParticles(c, gravity)
-    // faint bars underneath keep the music visible between beats
-    ctx.globalAlpha = 0.35
+    // bars underneath keep the music visible between beats (strong enough to show their color, the sparks ride on top)
+    ctx.globalAlpha = 0.85
     ctx.strokeStyle = c.gradient
     ctx.lineWidth = Math.max(1, c.barWidth)
     for (let i = 0; i < c.barCount; ++i) {
