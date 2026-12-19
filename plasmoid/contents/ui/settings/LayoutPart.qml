@@ -101,10 +101,10 @@ ColumnLayout {
         columnSpacing: Kirigami.Units.largeSpacing
         rowSpacing: Kirigami.Units.smallSpacing
         Cap { text: i18n("X") }
-        PxBox { unit: " %"; from: 0; to: 90; stepSize: 1; shown: ed.exact("dx", "x", ed.nw)
+        PxBox { unit: " %"; from: 0; to: 100; stepSize: 1; shown: ed.exact("dx", "x", ed.nw)
                 onCommit: (v) => ed.move("dx", v, ed.base ? ed.base.x : 0, ed.nw) }
         Cap { text: i18n("Y") }
-        PxBox { unit: " %"; from: 0; to: 90; stepSize: 1; shown: ed.exact("dy", "y", ed.nh)
+        PxBox { unit: " %"; from: 0; to: 100; stepSize: 1; shown: ed.exact("dy", "y", ed.nh)
                 onCommit: (v) => ed.move("dy", v, ed.base ? ed.base.y : 0, ed.nh) }
         Cap { visible: ed.part.size; text: i18n("Width") }
         PxBox { visible: ed.part.size; unit: " %"; from: 1; to: 100; stepSize: 1; shown: ed.exact("dw", "w", ed.nw)
@@ -112,6 +112,15 @@ ColumnLayout {
         Cap { visible: ed.part.size; text: i18n("Height") }
         PxBox { visible: ed.part.size; unit: " %"; from: 1; to: 100; stepSize: 1; shown: ed.exact("dh", "h", ed.nh)
                 onCommit: (v) => ed.move("dh", v, ed.base ? ed.base.h : 0, ed.nh) }
+        Cap { visible: ed.partId === "tools"; text: i18n("Buttons") }
+        QQC2.ComboBox {
+            visible: ed.partId === "tools"
+            Layout.columnSpan: 3
+            Layout.fillWidth: true
+            model: [i18n("Automatic"), i18n("Side by side"), i18n("Stacked")]
+            Binding on currentIndex { value: ed.e.orient ?? 0 }
+            onActivated: ed.edit("orient", currentIndex)
+        }
         Cap { visible: ed.part.opacity; text: i18n("Opacity") }
         PxBox { visible: ed.part.opacity; unit: " %"; from: 0; to: 100; stepSize: 5; shown: ed.e.opacity ?? 100
                 onCommit: (v) => ed.edit("opacity", v) }
@@ -138,7 +147,7 @@ ColumnLayout {
             icon.name: "edit-undo"
             Layout.columnSpan: 4
             enabled: Object.keys(ed.e).length > 0
-            onClicked: { for (const f of ["show", "dx", "dy", "dw", "dh", "fx", "fy", "fw", "fh", "opacity", "mt", "mr", "mb", "ml", "pt", "pr", "pb", "pl"]) ed.edit(f, undefined) }
+            onClicked: { for (const f of ["show", "dx", "dy", "dw", "dh", "fx", "fy", "fw", "fh", "orient", "opacity", "mt", "mr", "mb", "ml", "pt", "pr", "pb", "pl"]) ed.edit(f, undefined) }
         }
     }
 }

@@ -533,9 +533,11 @@ PlasmoidItem {
             width: card.toolsRect ? card.toolsRect.w : 0
             height: card.toolsRect ? card.toolsRect.h : 0
             opacity: card.geo.opacity.tools ?? 1
-            readonly property bool sideBySide: width >= height
+            // the user's choice (Card, Corner buttons, Buttons), else by the box's shape
+            readonly property bool sideBySide: card.toolsOrient === 1 ? true : card.toolsOrient === 2 ? false : width >= height
             readonly property real gap: 4
-            readonly property real side: Math.max(8, sideBySide ? Math.min((width - gap) / 2, height) : Math.min(width, (height - gap) / 2))
+            // as big as the box allows, but never tiny or huge
+            readonly property real side: Math.max(20, Math.min(40, sideBySide ? Math.min((width - gap) / 2, height) : Math.min(width, (height - gap) / 2)))
             Grid {
                 anchors.centerIn: parent
                 columns: toolsBox.sideBySide ? 2 : 1

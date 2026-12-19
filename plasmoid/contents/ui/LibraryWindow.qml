@@ -15,8 +15,8 @@ QQC2.ApplicationWindow {
     readonly property real availH: Screen.desktopAvailableHeight > 0 ? Screen.desktopAvailableHeight : 720
     width: Math.min(Kirigami.Units.gridUnit * Wide.units, availW * 0.92)
     height: Math.min(Kirigami.Units.gridUnit * 38, availH * 0.9)
-    minimumWidth: Math.min(Kirigami.Units.gridUnit * 38, availW * 0.92)
-    minimumHeight: Math.min(Kirigami.Units.gridUnit * 21, availH * 0.9)
+    minimumWidth: Math.min(Kirigami.Units.gridUnit * 24, availW * 0.92)
+    minimumHeight: Math.min(Kirigami.Units.gridUnit * 30, availH * 0.9)
     color: Kirigami.Theme.backgroundColor
 
     // open in the middle of the screen (the compositor places a new window in the area the panels leave free, and a window

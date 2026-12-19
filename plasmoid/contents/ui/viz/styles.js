@@ -269,11 +269,19 @@ function ribbon(ctx, c) {
 const MAX_PARTICLES = 80
 let parts = []
 let lastT = 0
+let lastBeat = 0
+let beatHigh = false      // the beat pulse is up (it jumps to 1 and decays over ~0.2 s; a paint can land a few frames late, so
+                          // one beat is caught on its way down instead of needing the very first frame)
 function stepParticles(c, gravity) {
     const t = now(), dt = Math.min(0.05, (t - lastT) / 1000)
     lastT = t
     if (c.reduced) { parts = []; return }
-    if (c.beat > 0.95 && parts.length < MAX_PARTICLES) {
+    // a new beat: the pulse is up and was down before, or it jumped up again while still falling from the last one
+    const fresh = c.beat > 0.4 && (!beatHigh || c.beat > lastBeat + 0.1)
+    if (c.beat > 0.4) beatHigh = true
+    else if (c.beat < 0.2) beatHigh = false
+    lastBeat = c.beat
+    if (fresh && parts.length < MAX_PARTICLES) {
         const k = Math.min(MAX_PARTICLES - parts.length, 6 + Math.round(c.bass * 10))
         for (let j = 0; j < k; ++j) {
             const i = Math.floor(Math.random() * c.barCount)

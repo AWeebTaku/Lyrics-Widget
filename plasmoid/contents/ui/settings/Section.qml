@@ -93,7 +93,7 @@ Item {
                     icon.name: "edit-undo"
                     text: i18n("Reset")
                     display: QQC2.AbstractButton.TextBesideIcon
-                    QQC2.ToolTip.text: i18n("Put every setting in this group back to its default")
+                    QQC2.ToolTip.text: i18n("Reset this group")
                     QQC2.ToolTip.visible: hovered
                     onClicked: card.reset()
                 }

@@ -58,11 +58,10 @@ RowLayout {
         Layout.alignment: Qt.AlignTop
         spacing: Kirigami.Units.smallSpacing
         component Tip: QQC2.Label { Layout.fillWidth: true; wrapMode: Text.WordWrap }
-        Tip { text: i18n("<b>X</b> and <b>Y</b> say where the part's <b>top-left corner</b> is, counted from the widget's top-left corner.") }
-        Tip { text: i18n("<b>X</b> grows to the right, <b>Y</b> grows downward. 0 % is the left / top edge, 100 % the right / bottom edge.") }
-        Tip { text: i18n("A part always stays inside the widget.") }
-        Tip { text: i18n("<b>Width</b> and <b>Height</b> count from the corner to the widget's edge: <b>100 %</b> reaches the right or bottom edge, wherever X and Y are.") }
-        Tip { text: i18n("<b>Margin</b> is free space around the part: it pulls the part's box in from each side. <b>Padding</b> is more space inside the box, between its edge and what it holds. Both are set for Top, Right, Bottom and Left, as shares of the widget.") }
-        Tip { text: i18n("Shares follow the widget: resize it and the part keeps the same place and proportions.") }
+        Tip { text: i18n("<b>X</b>, <b>Y</b>: the part's top-left corner.") }
+        Tip { text: i18n("X goes right, Y goes down. 0 % is the left / top edge.") }
+        Tip { text: i18n("<b>Width</b>, <b>Height</b>: 100 % reaches the edge.") }
+        Tip { text: i18n("<b>Margin</b> is space outside, <b>padding</b> space inside.") }
+        Tip { text: i18n("Parts stay inside the widget.") }
     }
 }

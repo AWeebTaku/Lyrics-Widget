@@ -259,6 +259,7 @@ function applyEdits(o, e, W, H, nat) {
     o.hidden = {}
     o.opacity = {}
     o.infoSize = 0
+    o.toolsOrient = 0         // the corner buttons: 0 by the box's shape, 1 side by side, 2 one above the other
     const corner = cornerRects(W, H)
     for (const part of parts) {
         const ed = e[part.id]
@@ -306,6 +307,7 @@ function applyEdits(o, e, W, H, nat) {
         }
         if (part.opacity && ed.opacity !== undefined && ed.opacity !== 100) o.opacity[part.id] = Math.max(0, Math.min(100, ed.opacity)) / 100
         if (part.text && ed.size) o.infoSize = ed.size
+        if (part.id === "tools") o.toolsOrient = ed.orient || 0
     }
     return o
 }

@@ -55,7 +55,7 @@ ColumnLayout {
         }
         Plasmoid.configuration.writeConfig()
         picked = p.name
-        note = i18n("Applied \"%1\". Your setup before it is saved as \"%2\" under Mine.", p.name, undoName)
+        note = i18n("Applied \"%1\". Before: \"%2\".", p.name, undoName)
     }
     function currentSettings() {
         const o = {}

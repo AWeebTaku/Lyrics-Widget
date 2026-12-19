@@ -43,6 +43,7 @@ Item {
     readonly property var lyricsRect: geo.lyrics
     readonly property var toolsRect: geo.tools          // the hover buttons (other lyrics, library) and the sync row: placed by the layout
     readonly property bool toolsRow: geo.toolsRow
+    readonly property int toolsOrient: geo.toolsOrient ?? 0
     readonly property var nudgeRect: geo.nudge
     readonly property var vizRect: geo.vizRect ?? null
     readonly property var vizPlace: geo.vizPlace         // where the visualizer is drawn (the layout's, or the Visualizer page's), null when hidden
