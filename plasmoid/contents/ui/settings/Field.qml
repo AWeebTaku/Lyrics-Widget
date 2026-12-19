@@ -16,7 +16,7 @@ ColumnLayout {
     required property var row
     required property var kcm
     readonly property real labelWidth: Kirigami.Units.gridUnit * T.labelUnits
-    readonly property bool wide: ["presets", "colors", "eq", "spotify", "queuecheck", "browsercheck", "browser", "sites", "info", "part", "layouttools"].indexOf(row.type) >= 0
+    readonly property bool wide: ["presets", "colors", "eq", "spotify", "queuecheck", "browsercheck", "browser", "sites", "info", "managed", "part", "layouttools"].indexOf(row.type) >= 0
     readonly property bool inlineHint: !wide && row.type !== "text"     // the hint follows the control on its line
     readonly property var value: row.key ? kcm["cfg_" + row.key] : undefined
     spacing: 2
@@ -86,6 +86,7 @@ ColumnLayout {
             case "browser": return browserC
             case "sites": return sitesC
             case "info": return infoC
+            case "managed": return managedC
             case "part": return partC
             case "layouttools": return layoutToolsC
             }
@@ -109,31 +110,29 @@ ColumnLayout {
     Component { id: boolC; QQC2.Switch { Binding on checked { value: !!f.value } onToggled: f.put(f.row.key, checked) } }
     Component {
         id: intC
-        QQC2.SpinBox {
+        NumberBox {
             readonly property var u: f.row.unit
             readonly property real div: u && u.div ? u.div : 1
             from: f.row.min ?? 0
             to: f.row.max ?? 9999
             stepSize: f.row.step ?? 1
-            editable: true
-            Binding on value { value: f.value ?? 0 }
-            textFromValue: v => (f.row.off !== undefined && v === from) ? f.row.off
+            shown: f.value ?? 0
+            fmt: v => (f.row.off !== undefined && v === from) ? f.row.off
                 : (div !== 1 ? (v / div).toFixed(u.decimals ?? 2) : String(v)) + (u && u.suffix ? u.suffix : "")
-            valueFromText: t => { const n = parseFloat(String(t).replace(",", ".")); return isNaN(n) ? value : Math.max(from, Math.min(to, Math.round(n * div))) }
-            onValueModified: f.put(f.row.key, value)
+            plain: v => div !== 1 ? (v / div).toFixed(u.decimals ?? 2) : String(v)
+            parse: t => { const n = parseFloat(String(t).replace(",", ".")); return isNaN(n) ? NaN : Math.round(n * div) }
+            onCommit: (v) => f.put(f.row.key, v)
         }
     }
     Component {
         id: realC
-        QQC2.SpinBox {
+        NumberBox {
             readonly property real k: f.row.scale ?? 100
             from: f.row.min ?? 0
             to: f.row.max ?? 100
-            editable: true
-            Binding on value { value: Math.round((f.value ?? 0) * k) }
-            textFromValue: v => v + "%"
-            valueFromText: t => { const n = parseFloat(String(t)); return isNaN(n) ? value : Math.max(from, Math.min(to, Math.round(n))) }
-            onValueModified: f.put(f.row.key, value / k)
+            shown: (f.value ?? 0) * k
+            fmt: v => v + "%"
+            onCommit: (v) => f.put(f.row.key, v / k)
         }
     }
     Component {
@@ -198,15 +197,14 @@ ColumnLayout {
             columnSpacing: Kirigami.Units.largeSpacing
             rowSpacing: Kirigami.Units.smallSpacing
             readonly property var names: f.row.names ?? ["X", "Y"]
-            component Box: QQC2.SpinBox {
+            component Box: NumberBox {
                 required property int which
                 readonly property string suffix: f.row.unit && f.row.unit.suffix ? f.row.unit.suffix : ""
-                from: f.row.min ?? 0; to: f.row.max ?? 9999; stepSize: f.row.step ?? 1; editable: true
+                from: f.row.min ?? 0; to: f.row.max ?? 9999; stepSize: f.row.step ?? 1
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 8
-                Binding on value { value: f.get(f.row.keys[which]) ?? 0 }
-                textFromValue: v => v + suffix
-                valueFromText: t => { const n = parseInt(t); return isNaN(n) ? value : Math.max(from, Math.min(to, n)) }
-                onValueModified: f.put(f.row.keys[which], value)
+                shown: f.get(f.row.keys[which]) ?? 0
+                fmt: v => v + suffix
+                onCommit: (v) => f.put(f.row.keys[which], v)
             }
             QQC2.Label { text: parent.names[0]; opacity: T.muted }
             Box { which: 0 }
@@ -266,5 +264,14 @@ ColumnLayout {
     Component { id: browserCheckC; QueueCheck { browser: true } }
     Component { id: browserC; BrowserSetupRow {} }
     Component { id: sitesC; SitesList { kcm: f.kcm } }
+    // "set elsewhere" notice: small, with an icon
+    Component {
+        id: managedC
+        RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Kirigami.Icon { source: "emblem-info"; implicitWidth: Kirigami.Units.iconSizes.small; implicitHeight: implicitWidth; opacity: 0.8 }
+            QQC2.Label { text: f.row.text ?? ""; wrapMode: Text.WordWrap; Layout.fillWidth: true; opacity: 0.8; font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 0.92) }
+        }
+    }
     Component { id: infoC; QQC2.Label { text: f.row.text ?? ""; wrapMode: Text.WordWrap; opacity: 0.8 } }
 }

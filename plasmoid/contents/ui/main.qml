@@ -211,13 +211,30 @@ PlasmoidItem {
         return t === "" ? "♪" : t
     }
 
+    // The cover's colors are softened for text on a dark background (light, a little washed out). Bars and waves look dull in them, so
+    // the visualizer pushes them toward a saturated mid tone (Visualizer, Colors, Cover color strength); greys stay grey.
+    function vivid(c) {
+        const k = Math.max(0, Math.min(1, cfg.vizVivid / 100))
+        if (k === 0 || c.hslSaturation < 0.12) return c.toString()
+        const s = c.hslSaturation + (Math.max(c.hslSaturation, 0.9) - c.hslSaturation) * k
+        const l = c.hslLightness + (Math.max(0.5, Math.min(0.58, c.hslLightness)) - c.hslLightness) * k
+        return Qt.hsla(c.hslHue, s, l, 1).toString()
+    }
+
     fullRepresentation: Item {
       id: frame
-      implicitWidth: root.cardFit[0] * root.cardFactor
-      implicitHeight: root.cardFit[1] * root.cardFactor
+      implicitWidth: root.wantW > 0 ? root.wantW : root.cardFit[0] * root.cardFactor
+      implicitHeight: root.wantH > 0 ? root.wantH : root.cardFit[1] * root.cardFactor
+      // a fixed size is a limit on the picture too (Plasma reads the hints from this item as well as from the applet)
+      Layout.minimumWidth: root.wantW > 0 ? root.wantW : 1
+      Layout.maximumWidth: root.wantW > 0 ? root.wantW : Number.POSITIVE_INFINITY
+      Layout.minimumHeight: root.wantH > 0 ? root.wantH : 1
+      Layout.maximumHeight: root.wantH > 0 ? root.wantH : Number.POSITIVE_INFINITY
       Item {
         id: view
         // a card on its side (vertical panel) is laid out upright, then turned
+        // fills everything Plasma gives the widget (Plasma may round a fixed size up to its grid): the card, its background and the
+        // visualizer all reach the real edges
         width: root.panelRotation !== 0 ? frame.height : frame.width
         height: root.panelRotation !== 0 ? frame.width : frame.height
         anchors.centerIn: parent
@@ -241,12 +258,12 @@ PlasmoidItem {
             id: gf
             property real amount: 0   // 0..1
             property real width_: 10
-            // the glow runs along the edge of the card's background (a part of the card, see layouts.js)
-            x: card.surfaceRect ? card.surfaceRect.x : 0
-            y: card.surfaceRect ? card.surfaceRect.y : 0
-            width: card.surfaceRect ? card.surfaceRect.w : 0
-            height: card.surfaceRect ? card.surfaceRect.h : 0
-            visible: amount > 0.01 && card.surfaceRect !== null
+            // the glow runs along the edge of the widget's background (the whole widget)
+            x: card.backdropRect ? card.backdropRect.x : 0
+            y: card.backdropRect ? card.backdropRect.y : 0
+            width: card.backdropRect ? card.backdropRect.w : 0
+            height: card.backdropRect ? card.backdropRect.h : 0
+            visible: amount > 0.01 && card.backdropRect !== null
             Rectangle {
                 id: gfSrc
                 anchors.fill: parent
@@ -274,14 +291,13 @@ PlasmoidItem {
             amount: root.cfg.ambientGlow / 100 * (view.calm ? 0.5 : 0.35 + 0.4 * view.vizMid)
         }
 
-        // the card's background (the layouts, Settings > Card); under the visualizer
+        // the widget's background (Settings > General): the whole widget, under the visualizer
         CardSurface {
-            x: card.surfaceRect ? card.surfaceRect.x : 0
-            y: card.surfaceRect ? card.surfaceRect.y : 0
-            width: card.surfaceRect ? card.surfaceRect.w : 0
-            height: card.surfaceRect ? card.surfaceRect.h : 0
-            visible: card.surfaceRect !== null
-            opacity: card.geo.opacity.surface ?? 1
+            x: card.backdropRect ? card.backdropRect.x : 0
+            y: card.backdropRect ? card.backdropRect.y : 0
+            width: card.backdropRect ? card.backdropRect.w : 0
+            height: card.backdropRect ? card.backdropRect.h : 0
+            visible: card.backdropRect !== null && root.cfg.cardSurface !== 0
             type: root.cfg.cardSurface
             source: lyrics.artUrl
             coverColors: lyrics.palette
@@ -290,6 +306,29 @@ PlasmoidItem {
             blur: root.cfg.surfaceBlur
             dim: root.cfg.surfaceDim
             radius: root.cfg.panelRadius
+            grain: root.cfg.surfaceGrain
+            shadow: root.cfg.surfaceShadow
+            edge: root.cfg.surfaceEdge
+            calm: view.calm
+        }
+
+        // the card panel (Settings > Card): a part of the card that is off until turned on. It takes the widget background's look, a
+        // plain color panel when that is None.
+        CardSurface {
+            x: card.surfaceRect ? card.surfaceRect.x : 0
+            y: card.surfaceRect ? card.surfaceRect.y : 0
+            width: card.surfaceRect ? card.surfaceRect.w : 0
+            height: card.surfaceRect ? card.surfaceRect.h : 0
+            visible: card.surfaceRect !== null
+            opacity: card.geo.opacity.surface ?? 1
+            type: root.cfg.cardSurface !== 0 ? root.cfg.cardSurface : 1
+            source: lyrics.artUrl
+            coverColors: lyrics.palette
+            accent: root.cardAccent
+            tint: root.cfg.panelColor
+            blur: root.cfg.surfaceBlur
+            dim: root.cfg.surfaceDim
+            radius: root.cfg.cardPanelRadius
             grain: root.cfg.surfaceGrain
             shadow: root.cfg.surfaceShadow
             edge: root.cfg.surfaceEdge
@@ -308,7 +347,7 @@ PlasmoidItem {
                 item.tintColors = Qt.binding(() => {
                     const cover = root.cfg.vizColorMode === 4 && lyrics.palette.length > 0      // the visualizer's own "colors from the album cover"
                     if (!root.tinted && !cover) return []
-                    return root.multiColor || cover ? lyrics.palette.map(c => c.toString()) : [lyrics.palette[0].toString()]
+                    return root.multiColor || cover ? lyrics.palette.map(c => root.vivid(c)) : [root.vivid(lyrics.palette[0])]
                 })
                 item.styleOverride = Qt.binding(() => card.orbit ? 16 : -1)   // 16 = the orbit ring
             }
@@ -327,6 +366,7 @@ PlasmoidItem {
         CardLayout {
             id: card
             anchors.fill: parent
+            pointerOverWidget: hover.hovered     // the corner buttons sit above the card and take its own hover: the whole widget counts
             cfg: root.cfg
             mode: root.cardMode
             player: lyrics
@@ -482,38 +522,48 @@ PlasmoidItem {
             border.width: 1; border.color: "#40ffffff"
             Text { id: noticeText; anchors.centerIn: parent; width: parent.width - 24; text: lyrics.notice; color: "white"; font.pixelSize: 12; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
         }
-        // Hover buttons, top right: look for other lyrics (saved to the library) and open the library
-        Grid {
+        // Hover buttons: look for other lyrics (saved to the library) and open the library. A part of the card like the others: they fill
+        // their box (set in Settings, Card), side by side when it is wide and one above the other when it is tall.
+        Item {
+            id: toolsBox
             visible: root.cfg.hoverButtons && hover.hovered && !lyrics.idle && card.toolsRect !== null
-            columns: card.toolsRow ? 2 : 1
             z: 20      // above the card, so hovering them keeps them
-            // where the layout says (beside the lyrics), or where the user moved it: Settings, Card, Edit the layout
             x: card.toolsRect ? card.toolsRect.x : 0
             y: card.toolsRect ? card.toolsRect.y : 0
-            spacing: 4
-            Repeater {
-                model: [
-                    { icon: "view-refresh", tip: "Look for other lyrics", act: 0 },
-                    { icon: "document-edit", tip: "Lyrics library", act: 1 }
-                ]
-                Item {
-                    required property var modelData
-                    width: 26; height: 26
-                    Rectangle { anchors.fill: parent; radius: 13; color: ma.containsMouse ? "#f0303030" : "#c0202020"; border.width: 1; border.color: "#40ffffff" }
-                    Kirigami.Icon {
-                        anchors.centerIn: parent
-                        width: 16; height: 16
-                        source: modelData.icon
-                        color: "white"
-                    }
-                    MouseArea {
-                        id: ma
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: modelData.act === 0 ? lyrics.refreshLyrics() : libraryLoader.active = true
-                        QQC2.ToolTip.visible: containsMouse
-                        QQC2.ToolTip.text: modelData.tip
+            width: card.toolsRect ? card.toolsRect.w : 0
+            height: card.toolsRect ? card.toolsRect.h : 0
+            opacity: card.geo.opacity.tools ?? 1
+            readonly property bool sideBySide: width >= height
+            readonly property real gap: 4
+            readonly property real side: Math.max(8, sideBySide ? Math.min((width - gap) / 2, height) : Math.min(width, (height - gap) / 2))
+            Grid {
+                anchors.centerIn: parent
+                columns: toolsBox.sideBySide ? 2 : 1
+                spacing: toolsBox.gap
+                Repeater {
+                    model: [
+                        { icon: "view-refresh", tip: "Look for other lyrics", act: 0 },
+                        { icon: "document-edit", tip: "Lyrics library", act: 1 }
+                    ]
+                    Item {
+                        required property var modelData
+                        width: toolsBox.side; height: toolsBox.side
+                        Rectangle { anchors.fill: parent; radius: width / 2; color: ma.containsMouse ? "#f0303030" : "#c0202020"; border.width: 1; border.color: "#40ffffff" }
+                        Kirigami.Icon {
+                            anchors.centerIn: parent
+                            width: Math.round(parent.width * 0.62); height: width
+                            source: modelData.icon
+                            color: "white"
+                        }
+                        MouseArea {
+                            id: ma
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: modelData.act === 0 ? lyrics.refreshLyrics() : libraryLoader.active = true
+                            QQC2.ToolTip.visible: containsMouse
+                            QQC2.ToolTip.text: modelData.tip
+                        }
                     }
                 }
             }
@@ -524,36 +574,46 @@ PlasmoidItem {
             source: "LibraryWindow.qml"
             onLoaded: { item.live = lyrics; item.visible = true; item.closing.connect(() => libraryLoader.active = false) }
         }
-        // on a card the sync row sits over the lyrics' edge: a soft backing keeps it readable (a sibling: a child of the Row would be laid out in it)
-        Rectangle {
-            visible: nudgeRow.visible && view.cardOn
-            z: 19
-            x: nudgeRow.x - 10; y: nudgeRow.y - 3; width: nudgeRow.width + 20; height: nudgeRow.height + 6
-            radius: height / 2; color: "#80000000"
-        }
-        Row {
-            id: nudgeRow
+        // The sync row: a part of the card like the others. It fills its box (Settings, Card): the text grows or shrinks to fit it.
+        Item {
+            id: nudgeBox
             visible: root.cfg.showSyncControls && hover.hovered && lyrics.synced && card.nudgeRect !== null
             z: 20      // above the card, so hovering them keeps them
-            // a quarter of the way up from the bottom edge, centered; with a card, at the bottom of the space the layout gives the lyrics
-            x: card.nudgeRect ? card.nudgeRect.x + (card.nudgeRect.w - width) / 2 : 0
-            y: card.nudgeRect ? card.nudgeRect.y + card.nudgeRect.h - height : 0
-            spacing: 14
-            Repeater {
-                model: [
-                    { label: "−1s", ms: -1000 }, { label: "−0.2s", ms: -200 },
-                    { label: "reset", ms: 0 },
-                    { label: "+0.2s", ms: 200 }, { label: "+1s", ms: 1000 }
-                ]
-                Text {
-                    required property var modelData
-                    text: modelData.ms === 0 ? "sync " + (lyrics.trackOffsetMs / 1000).toFixed(1) + "s ⟲" : modelData.label
-                    color: root.sideColor
-                    font.pixelSize: 13
-                    MouseArea {
-                        anchors { fill: parent; margins: -6 }
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: lyrics.nudge(modelData.ms)
+            x: card.nudgeRect ? card.nudgeRect.x : 0
+            y: card.nudgeRect ? card.nudgeRect.y : 0
+            width: card.nudgeRect ? card.nudgeRect.w : 0
+            height: card.nudgeRect ? card.nudgeRect.h : 0
+            opacity: card.geo.opacity.nudge ?? 1
+            clip: false
+            Item {
+                id: nudgeFit
+                width: nudgeRow.width + 20; height: nudgeRow.height + 6
+                anchors.centerIn: parent
+                transformOrigin: Item.Center
+                scale: Math.max(0.3, Math.min(4, nudgeBox.width / width, nudgeBox.height / height))
+                // on a card the row sits over the lyrics' edge: a soft backing keeps it readable
+                Rectangle { visible: view.cardOn; anchors.fill: parent; radius: height / 2; color: "#80000000" }
+                Row {
+                    id: nudgeRow
+                    anchors.centerIn: parent
+                    spacing: 14
+                    Repeater {
+                        model: [
+                            { label: "−1s", ms: -1000 }, { label: "−0.2s", ms: -200 },
+                            { label: "reset", ms: 0 },
+                            { label: "+0.2s", ms: 200 }, { label: "+1s", ms: 1000 }
+                        ]
+                        Text {
+                            required property var modelData
+                            text: modelData.ms === 0 ? "sync " + (lyrics.trackOffsetMs / 1000).toFixed(1) + "s ⟲" : modelData.label
+                            color: root.sideColor
+                            font.pixelSize: 13
+                            MouseArea {
+                                anchors { fill: parent; margins: -6 }
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: lyrics.nudge(modelData.ms)
+                            }
+                        }
                     }
                 }
             }

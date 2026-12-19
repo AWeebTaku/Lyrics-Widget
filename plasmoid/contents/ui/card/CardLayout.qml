@@ -46,14 +46,17 @@ Item {
     readonly property var nudgeRect: geo.nudge
     readonly property var vizRect: geo.vizRect ?? null
     readonly property var vizPlace: geo.vizPlace         // where the visualizer is drawn (the layout's, or the Visualizer page's), null when hidden
-    readonly property var surfaceRect: geo.surface       // the card's background: a part of the card, null when hidden
+    readonly property var surfaceRect: geo.surface       // the card panel: a part of the card, null while it is off
+    readonly property var backdropRect: geo.backdrop     // the widget's own background and glow: the whole widget
     readonly property bool vizFill: geo.vizFill
     readonly property bool orbit: geo.orbit
     readonly property bool hasCard: mode !== 0 && mode !== 1
     readonly property bool wantsHeaderHidden: mode !== 0
 
     property real position: 0
-    property bool hovered: false
+    property bool pointerOverCard: false   // the pointer is over the card itself
+    property bool pointerOverWidget: false // the pointer is anywhere over the widget (set by main.qml): over the corner buttons too
+    readonly property bool hovered: pointerOverCard || pointerOverWidget
     property bool detailsOpen: false
 
     Timer {
@@ -80,7 +83,7 @@ Item {
     HoverHandler {
         id: cardHover
         onHoveredChanged: {
-            root.hovered = hovered
+            root.pointerOverCard = hovered
             if (!hovered) { hoverFlip.stop(); if (root.cfg.trackDetails === 3) root.detailsOpen = false }
         }
     }

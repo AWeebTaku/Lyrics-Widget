@@ -182,9 +182,12 @@ function layout(mode, W, H, art, pad, opts) {
     // without a card the sync row sits a quarter of the way up, as it always did
     if (mode < 2) o.nudge = o.lyrics ? r(0, H - Math.max(8, H * 0.25) - 22, W, 22) : null
     // the background belongs to the card: it covers the whole widget unless the user edits it; the visualizer's place
-    o.surface = r(0, 0, W, H)
+    // two backgrounds: the widget's own (General settings; always the whole widget) and the card panel, a part that is off until
+    // it is turned on in the Card page
+    o.backdrop = r(0, 0, W, H)
+    o.surface = null
     o.vizPlace = o.vizFill ? r(0, 0, W, H) : o.vizRect ? o.vizRect : vizBase(W, H, opts.viz)
-    applyEdits(o, editsFor(opts.edits, mode), W, H)
+    applyEdits(o, editsFor(opts.edits, mode), W, H, naturalSize(mode))
     return o
 }
 
@@ -192,7 +195,7 @@ function layout(mode, W, H, art, pad, opts) {
 // The edits are stored as JSON text, {"<layout>": {"<part>": {show, dx, dy, dw, dh, opacity, size}}}: moves and sizes are
 // differences from where the layout puts the part, so they follow the card when it is resized. (Layout 1 uses layout 0's.)
 const parts = [
-    { id: "surface", name: "Background", size: true, opacity: true, key: "surface" },
+    { id: "surface", name: "Card panel", size: true, opacity: true, key: "surface", pad: false },
     { id: "art", name: "Cover", size: true, opacity: true, key: "art", keep: true },     // hidden: the place stays (the ring may still be drawn there)
     { id: "ring", name: "Progress ring round the cover", size: false, opacity: false, flag: true },
     { id: "info", name: "Title and artist", size: true, opacity: true, text: true, key: "info" },
@@ -200,9 +203,9 @@ const parts = [
     { id: "progress", name: "Seek bar", size: true, opacity: true, key: "progress" },
     { id: "clock", name: "Clock", size: true, opacity: true, key: "clock" },
     { id: "lyrics", name: "Lyrics", size: true, opacity: true, key: "lyrics" },
-    { id: "viz", name: "Visualizer", size: true, opacity: true, key: "vizPlace" },
-    { id: "tools", name: "Corner buttons (other lyrics, library)", size: false, opacity: false, key: "tools" },
-    { id: "nudge", name: "Sync row (-1s ... +1s)", size: false, opacity: false, key: "nudge" }
+    { id: "viz", name: "Visualizer", size: true, opacity: true, key: "vizPlace", pad: false },
+    { id: "tools", name: "Corner buttons (other lyrics, library)", size: true, opacity: true, key: "tools" },
+    { id: "nudge", name: "Sync row (-1s ... +1s)", size: true, opacity: true, key: "nudge" }
 ]
 
 // where the visualizer goes when the layout does not place it: a share of the widget on a 3 x 3 grid, plus an offset
@@ -221,8 +224,8 @@ function parseEdits(text) {
 }
 function editsFor(edits, mode) { return parseEdits(edits)[String(mode === 1 ? 0 : mode)] || {} }
 
-// where the corner buttons, the sync row and the cover go when a layout leaves them out and the user turns them on
-function cornerRects(W, H) { return { tools: r(W - 32, 4, 26, 56), nudge: r(0, H - 26, W, 22), art: r(8, 8, 72, 72) } }
+// where the card panel, the corner buttons, the sync row and the cover go when a layout leaves them out and the user turns them on
+function cornerRects(W, H) { return { surface: r(0, 0, W, H), tools: r(W - 32, 4, 26, 56), nudge: r(0, H - 26, W, 22), art: r(8, 8, 72, 72) } }
 // where a part sits in a layout before any edit, at the layout's own size: the origin the editor measures from
 function baseRect(mode, id) {
     const n = naturalSize(mode), p = parts.find(q => q.id === id)
@@ -230,7 +233,29 @@ function baseRect(mode, id) {
     return layout(mode, n[0], n[1], 96, 14, {})[p.key] || cornerRects(n[0], n[1])[id] || null
 }
 
-function applyEdits(o, e, W, H) {
+// A place or size set in the Card page is stored as an exact share of the widget (fx, fy: of its width and height; fw, fh: of the
+// width and height left from there to the edge), so it is the same at any widget size. Margins and padding are stored in pixels of the layout's own size and grow or shrink with the widget.
+// the sides of a spacing edit: margin ("m") and padding ("p"), each top, right, bottom, left
+const sides = ["t", "r", "b", "l"]
+function spacing(rc, ed, padding, sx, sy) {
+    let x = rc.x, y = rc.y, w = rc.w, h = rc.h, any = false
+    for (const pre of padding ? ["m", "p"] : ["m"]) {
+        const t = (ed[pre + "t"] || 0) * sy, rt = (ed[pre + "r"] || 0) * sx, b = (ed[pre + "b"] || 0) * sy, l = (ed[pre + "l"] || 0) * sx
+        if (!(t || rt || b || l)) continue
+        any = true
+        x += l; y += t; w -= l + rt; h -= t + b
+    }
+    return any ? r(x, y, Math.max(8, w), Math.max(8, h)) : rc
+}
+
+// an edited part never reaches past the widget: it is cut to it (so what an old, larger edit asked for cannot stick out)
+function within(rc, W, H) {
+    const x = Math.min(Math.max(0, rc.x), Math.max(0, W - 8)), y = Math.min(Math.max(0, rc.y), Math.max(0, H - 8))
+    return r(x, y, Math.max(0, Math.min(rc.x + rc.w, W) - x), Math.max(0, Math.min(rc.y + rc.h, H) - y))
+}
+
+function applyEdits(o, e, W, H, nat) {
+    const sx = nat ? W / nat[0] : 1, sy = nat ? H / nat[1] : 1
     o.hidden = {}
     o.opacity = {}
     o.infoSize = 0
@@ -246,13 +271,38 @@ function applyEdits(o, e, W, H) {
             continue
         }
         let base = o[part.key]
-        if (!base && ed.show === true && corner[part.id]) base = corner[part.id]    // shown where the layout would hide it
+        // shown where the layout would hide it: turned on by hand, or placed by hand (the layout's own place for the sync row and the
+        // corner buttons depends on the lyrics area, which a small widget does not leave)
+        const placed = ["fx", "fy", "fw", "fh", "dx", "dy", "dw", "dh"].some(k => ed[k] !== undefined && ed[k] !== null)
+        if (!base && (ed.show === true || placed) && corner[part.id]) base = corner[part.id]
         if (base) {
-            const moved = (ed.dx || ed.dy || ed.dw || ed.dh)
-            const n = !moved && base === o[part.key] ? base
-                : r(base.x + (ed.dx || 0), base.y + (ed.dy || 0), Math.max(8, base.w + (part.size ? (ed.dw || 0) : 0)), Math.max(8, base.h + (part.size ? (ed.dh || 0) : 0)))
-            o[part.key] = n
-            if (part.id === "viz") { o.vizRect = n; o.vizFill = false }
+            // fx, fy, fw, fh: an exact share of the widget (what the Card page's boxes set); dx, dy, dw, dh: older edits, a
+            // difference from where the layout puts the part
+            const has = (k) => ed[k] !== undefined && ed[k] !== null
+            const moved = (ed.dx || ed.dy || ed.dw || ed.dh || has("fx") || has("fy") || has("fw") || has("fh"))
+            // an older edit (dx...) is read as the share of the widget the settings showed for it: the layout's own place at its
+            // default size, plus the difference, over that size
+            const nb = nat && !(has("fx") && has("fy") && (has("fw") || !part.size) && (has("fh") || !part.size)) && (ed.dx || ed.dy || ed.dw || ed.dh) ? baseRect(o.mode, part.id) : null
+            const share = (f, d, key, whole, size) => has(f) ? ed[f] * size : nb && d ? (nb[key] + (d || 0)) / whole * size : null
+            let n = base
+            if (moved || base !== o[part.key]) {
+                // a part cannot start so near the edge that it has no room left (X or Y at 100 %): it keeps at least a tenth of the
+                // widget, or its own size when that is smaller
+                const room = (size, whole) => Math.max(8, Math.min(size, whole * 0.1))
+                const x = Math.min(share("fx", ed.dx, "x", nat && nat[0], W) ?? base.x + (ed.dx || 0) * sx, W - room(base.w, W))
+                const y = Math.min(share("fy", ed.dy, "y", nat && nat[1], H) ?? base.y + (ed.dy || 0) * sy, H - room(base.h, H))
+                // Width and Height set in the Card page (fw, fh) are a share of what is left from X to the right edge and from Y to
+                // the bottom: 100 % reaches the edge, wherever X and Y are. 0 means "not set".
+                const sized = (k) => has(k) && ed[k] > 0.005
+                const w = part.size ? (sized("fw") ? ed.fw * Math.max(0, W - x) : (has("fw") ? null : share("fw", ed.dw, "w", nat && nat[0], W))) : null
+                const h = part.size ? (sized("fh") ? ed.fh * Math.max(0, H - y) : (has("fh") ? null : share("fh", ed.dh, "h", nat && nat[1], H))) : null
+                n = r(x, y, Math.max(8, w ?? base.w + (part.size ? (ed.dw || 0) * sx : 0)), Math.max(8, h ?? base.h + (part.size ? (ed.dh || 0) * sy : 0)))
+            }
+            // margin: keeps the part's box away from the place it was put; padding: space inside the box before the content
+            // (parts that only draw a box have no content, so no padding). Both are stored like moves: px of the layout's size.
+            const sp = within(spacing(n, ed, part.pad !== false, sx, sy), W, H)
+            o[part.key] = sp
+            if (part.id === "viz") { o.vizRect = sp; o.vizFill = false }
         }
         if (part.opacity && ed.opacity !== undefined && ed.opacity !== 100) o.opacity[part.id] = Math.max(0, Math.min(100, ed.opacity)) / 100
         if (part.text && ed.size) o.infoSize = ed.size
@@ -275,7 +325,7 @@ function setEdit(edits, mode, id, field, value) {
     const m = all[key] = all[key] || {}
     const e = m[id] = m[id] || {}
     // undefined/null clears a field; `show: true` is kept (it turns on a part the layout leaves out, like the corner buttons of the icon)
-    const isDefault = value === undefined || value === null || (field === "show" ? false : field === "opacity" ? value === 100 : !value)
+    const isDefault = value === undefined || value === null || (field === "show" ? false : field === "opacity" ? value === 100 : /^f[xywh]$/.test(field) ? false : !value)
     if (isDefault) delete e[field]; else e[field] = value
     if (Object.keys(e).length === 0) delete m[id]
     if (Object.keys(m).length === 0) delete all[key]

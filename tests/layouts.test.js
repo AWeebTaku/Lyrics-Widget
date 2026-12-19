@@ -80,14 +80,67 @@ check(!L.needsResize(8, 0, 0), "a free widget is never too small");
     check(JSON.stringify(o.progress) === JSON.stringify(base.progress), "parts without an edit are untouched");
     // the same edits follow the card when it is resized, and other layouts are not affected
     const big = L.layout(2, 840, 320, 96, 14, { edits: e }), bigBase = L.layout(2, 840, 320, 96, 14, {});
-    check(big.art.x === bigBase.art.x + 30, "edits are differences, so they follow a resized card");
+    const nat = L.naturalSize(2);
+    const natBase = L.layout(2, nat[0], nat[1], 96, 14, {}).art;
+    check(Math.abs(big.art.x - (natBase.x + 30) / nat[0] * 840) <= 1 && big.art.y === bigBase.art.y, "an older edit keeps the share the settings showed, and leaves what it did not touch");
     check(JSON.stringify(L.layout(3, 420, 160, 96, 14, { edits: e }).art) === JSON.stringify(L.layout(3, 420, 160, 96, 14, {}).art), "edits of one layout do not touch another");
     // a size never goes below 8 px
     check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit("{}", 2, "art", "dw", -500) }).art.w === 8, "a part cannot be made smaller than 8 px");
     // the background is a part of the card: whole widget by default, editable
-    check(JSON.stringify(base.surface) === JSON.stringify({ x: 0, y: 0, w: 420, h: 160 }), "the background covers the card");
-    check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit("{}", 2, "surface", "dx", 10) }).surface.x === 10, "the background can be moved");
-    check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit("{}", 2, "surface", "show", false) }).surface === null, "the background can be hidden");
+    check(JSON.stringify(base.backdrop) === JSON.stringify({ x: 0, y: 0, w: 420, h: 160 }) && base.surface === null, "the widget's background covers it all; the card panel is off until turned on");
+    // margin and padding: both keep the content away from the box edges, margin first; box-only parts have no padding
+    {
+        const b0 = L.layout(2, 420, 160, 96, 14, {}).info;
+        let m = L.setEdit("{}", 2, "info", "ml", 10); m = L.setEdit(m, 2, "info", "mt", 4);
+        const a = L.layout(2, 420, 160, 96, 14, { edits: m }).info;
+        check(a.x === b0.x + 10 && a.y === b0.y + 4 && a.w === b0.w - 10 && a.h === b0.h - 4, "a margin shrinks the part's box from its sides");
+        const pd = L.layout(2, 420, 160, 96, 14, { edits: L.setEdit(m, 2, "info", "pl", 6) }).info;
+        check(pd.x === a.x + 6 && pd.w === a.w - 6, "padding comes on top of the margin");
+        const nat = L.naturalSize(2), big = L.layout(2, 840, 320, 96, 14, { edits: m }).info, bigBase = L.layout(2, 840, 320, 96, 14, {}).info;
+        check(Math.abs(big.x - (bigBase.x + 10 * 840 / nat[0])) <= 1, "spacing keeps its share when the widget is resized");
+        const vz = L.setEdit(L.setEdit("{}", 2, "viz", "pl", 9), 2, "viz", "ml", 5);
+        check(L.layout(2, 420, 160, 96, 14, { edits: vz }).vizPlace.x === L.layout(2, 420, 160, 96, 14, {}).vizPlace.x + 5, "the visualizer takes a margin but no padding");
+    }
+    {
+        let big = L.setEdit("{}", 2, "info", "dx", 900); big = L.setEdit(big, 2, "info", "dw", 900); big = L.setEdit(big, 2, "controls", "dy", -500);
+        const o2 = L.layout(2, 420, 160, 96, 14, { edits: big });
+        check(o2.info.x >= 0 && o2.info.x + o2.info.w <= 420 && o2.controls.y >= 0 && o2.controls.y + o2.controls.h <= 160, "an edited part never reaches past the widget");
+    }
+    // a place set as a share of the widget is exactly that share at any widget size (0 included)
+    for (const [w, h] of [[340, 110], [1360, 150], [420, 400]]) {
+        let f = L.setEdit("{}", 10, "viz", "fx", 0); f = L.setEdit(f, 10, "viz", "fy", 0); f = L.setEdit(f, 10, "viz", "fw", 1); f = L.setEdit(f, 10, "viz", "fh", 1);
+        const v = L.layout(10, w, h, 96, 14, { edits: f }).vizPlace;
+        check(v.x === 0 && v.y === 0 && v.w === w && v.h === h, `a part set to 0, 0, 100 %, 100 % covers the widget at ${w} x ${h}`);
+    }
+    // Width and Height are a share of what is left to the edge: 100 % always reaches it
+    {
+        let f = L.setEdit("{}", 10, "viz", "fx", 0.25); f = L.setEdit(f, 10, "viz", "fy", 0.5); f = L.setEdit(f, 10, "viz", "fw", 1); f = L.setEdit(f, 10, "viz", "fh", 1);
+        const v = L.layout(10, 1360, 150, 96, 14, { edits: f }).vizPlace;
+        check(v.x === 340 && v.x + v.w === 1360 && v.y === 75 && v.y + v.h === 150, "100 % width and height reach the right and bottom edges from X and Y");
+        const half = L.layout(10, 1000, 100, 96, 14, { edits: L.setEdit(L.setEdit("{}", 10, "viz", "fx", 0.5), 10, "viz", "fw", 0.5) }).vizPlace;
+        check(half.x === 500 && half.w === 250, "50 % is half of what is left");
+    }
+    // an edit that leaves a part no room (X at 100 %, width 0) cannot collapse it
+    {
+        let bad = L.setEdit("{}", 10, "tools", "show", true); for (const [k, v] of [["fx", 1], ["fy", 0], ["fh", 1], ["fw", 0]]) bad = L.setEdit(bad, 10, "tools", k, v);
+        const t = L.layout(10, 1360, 150, 96, 14, { edits: bad }).tools;
+        check(t && t.w >= 26 && t.h > 0 && t.x + t.w <= 1360, "a part set to X 100 % and width 0 keeps a usable size");
+        let c = L.setEdit("{}", 10, "controls", "fx", 1); c = L.setEdit(c, 10, "controls", "fw", 1);
+        const cc = L.layout(10, 1360, 150, 96, 14, { edits: c }).controls;
+        check(cc && cc.w >= 26 && cc.x + cc.w <= 1360, "a part at X 100 % and width 100 % does not collapse");
+    }
+    // a part the layout drops on a small widget (the sync row) stays where the user put it
+    {
+        let n = L.setEdit("{}", 10, "nudge", "fx", 0); n = L.setEdit(n, 10, "nudge", "fy", 0.8); n = L.setEdit(n, 10, "nudge", "fw", 1); n = L.setEdit(n, 10, "nudge", "fh", 0.2);
+        for (const h of [80, 100, 150, 400]) {
+            const q = L.layout(10, 1360, h, 96, 14, { edits: n }).nudge;
+            check(q && Math.abs(q.y - 0.8 * h) <= 1 && q.x === 0, `a placed sync row is there at height ${h}`);
+        }
+    }
+    const panelOn = L.setEdit("{}", 2, "surface", "show", true);
+    check(JSON.stringify(L.layout(2, 420, 160, 96, 14, { edits: panelOn }).surface) === JSON.stringify({ x: 0, y: 0, w: 420, h: 160 }), "the card panel can be turned on");
+    check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit(panelOn, 2, "surface", "dx", 10) }).surface.x === 10, "the card panel can be moved");
+    check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit(panelOn, 2, "surface", "show", false) }).surface === null && L.layout(2, 420, 160, 96, 14, { edits: L.setEdit(panelOn, 2, "surface", "show", false) }).backdrop !== null, "hiding the card panel leaves the widget's background");
     // the corner buttons and the sync row: hidden or moved like the rest, and shown even where the layout has no room for them
     check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit("{}", 2, "tools", "show", false) }).tools === null, "the corner buttons can be hidden");
     const icon = L.layout(11, 64, 64, 96, 14, {});
@@ -141,8 +194,8 @@ check(!L.needsResize(8, 0, 0), "a free widget is never too small");
         for (const id of L.partsFor(m).filter(p => p.key && L.layout(m, w, h, 96, 14, {})[p.key]).map(p => p.id)) {
             const b = L.baseRect(m, id), key = L.partsFor(m).find(p => p.id === id).key;
             check(b && b.w > 0, `layout ${m}: ${id} has a base rect`);
-            const o = L.layout(m, w, h, 96, 14, { edits: L.setEdit(L.setEdit("{}", m, id, "dx", 12), m, id, "dy", -6) });
-            check(o[key].x === b.x + 12 && o[key].y === b.y - 6, `layout ${m}: ${id} moves by the stored difference from its base rect`);
+            const o = L.layout(m, w, h, 96, 14, { edits: L.setEdit(L.setEdit("{}", m, id, "dx", 12), m, id, "dy", 6) });
+            check(o[key].x === b.x + 12 && o[key].y === b.y + 6, `layout ${m}: ${id} moves by the stored difference from its base rect`);
         }
     }
     check(L.baseRect(11, "tools") !== null, "the icon's corner buttons have a place to start from when turned on");
