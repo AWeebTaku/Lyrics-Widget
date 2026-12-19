@@ -2,7 +2,7 @@
 
 Each release's section is used for its GitHub release notes (`.github/workflows/release.yml`), so keep the heading as `## <version>`.
 
-## Unreleased
+## 3.1.0
 
 - Romanization now covers more languages: Russian, Greek, Arabic, Hebrew, Thai, Hindi and other scripts, besides Japanese, Korean and Chinese.
 - The lyrics library has a **Language** section: pick the song's lyric language and the language its romanization is made for (or turn romanization off for that song).
