@@ -50,8 +50,14 @@ offsets are kept. (If you downloaded a zip instead of cloning, run `bash scripts
 Then right-click the desktop, choose **Add or Manage Widgets**, drag **Lyric Widget** onto it and play something.
 Right-click the widget and choose **Configure…** for the settings.
 
-**From a GitHub release (one file, does everything):** each release has `lyric-widget.sh`, which downloads, builds and installs
-the whole widget, looks for updates and removes it again. No clone needed:
+**Arch Linux, ready-built (no compiling):** each release has `lyric-widget-<version>-1-x86_64.pkg.tar.zst`, a package with
+everything the widget needs. Download it from the release page, then `sudo pacman -U` that file. The Japanese romanization
+helper is a one-time step you run yourself: `/usr/share/lyric-widget/setup-romaji.sh` (no root, about 30 seconds);
+everything else works at once. Remove it with `sudo pacman -R lyric-widget`.
+
+**From a GitHub release (one file, does everything):** each release has `lyric-widget.sh`. On a new system it installs the tools
+it needs, then the widget (the ready-built package on Arch, a build from source elsewhere), sets up the Japanese romanization,
+restarts Plasma and runs the system check. It also looks for updates and removes the widget again. No clone needed:
 
 ```
 curl -fsSLO https://github.com/AWeebTaku/Lyrics-Widget/releases/latest/download/lyric-widget.sh
@@ -61,8 +67,9 @@ bash lyric-widget.sh update       # install it
 bash lyric-widget.sh uninstall    # remove the widget (add --purge to delete your lyrics library too)
 ```
 
-`--dry-run` shows what any command would do, `-y` skips the questions, `--version v2.4.0` picks a release. It installs
-packages itself on Arch Linux; on other systems it lists what is missing. It asks for your password only for the install
+`--dry-run` shows what any command would do, `-y` skips the questions, `--version v2.4.0` picks a release, `--source` builds
+from source even on Arch. It installs the packages itself with pacman (tested), or apt, dnf or zypper (not tested: if a package
+name is wrong it tells you what is missing). It asks for your password only for the install
 into `/usr`, and keeps its files in `~/.local/share/lyric-widget`.
 
 | For | You need |

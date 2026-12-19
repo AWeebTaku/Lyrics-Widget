@@ -57,6 +57,7 @@ install(FILES
 
 # ---- Japanese romanization helper (run by the widget with the Python environment from scripts/setup-romaji.sh)
 install(FILES romaji/romaji.py DESTINATION ${CMAKE_INSTALL_DATADIR}/lyric-widget)
+install(PROGRAMS scripts/setup-romaji.sh DESTINATION ${CMAKE_INSTALL_DATADIR}/lyric-widget)
 
 # ---- the doctor script (checks what the widget needs) and examples of your own visualizers, seek bars and buttons
 install(PROGRAMS scripts/doctor.sh DESTINATION ${CMAKE_INSTALL_DATADIR}/lyric-widget)
@@ -97,5 +98,6 @@ if(BUILD_TESTS)
     add_test(NAME presets COMMAND ${NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/presets.test.js)
     add_test(NAME layouts COMMAND ${NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/layouts.test.js)
     add_test(NAME settings COMMAND ${NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/settings.test.js)
+    add_test(NAME viz COMMAND ${NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/viz.test.js)
   endif()
 endif()

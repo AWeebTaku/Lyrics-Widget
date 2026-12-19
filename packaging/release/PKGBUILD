@@ -1,0 +1,31 @@
+# Maintainer: AWeebTaku (https://github.com/AWeebTaku)
+# The release package: built by CI from the tagged source (packaging/release/build-arch.sh) and attached to the GitHub
+# release as lyric-widget-<version>-1-x86_64.pkg.tar.zst. Install it with: sudo pacman -U <that file>
+pkgname=lyric-widget
+pkgver=${LW_VERSION:?set LW_VERSION}
+pkgrel=1
+pkgdesc='Synced lyrics widget for KDE Plasma 6 (Spotify, YouTube Music) with romanization and an audio visualizer'
+arch=(x86_64)
+url='https://github.com/AWeebTaku/Lyrics-Widget'
+license=(GPL-3.0-only)
+depends=(libplasma kirigami plasma-workspace qt6-base qt6-declarative qt6-websockets icu)
+makedepends=(cmake ninja)
+options=(!debug)
+optdepends=('cava: audio visualizer'
+            'python: accurate Japanese romanization (see the README, section Install)'
+            'plasma-browser-integration: clean title and artist for YouTube in Chrome')
+conflicts=(lyric-widget-git)
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=(SKIP)
+
+build() {
+  cmake -B build -S "$pkgname-$pkgver" -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_MESSAGE=NEVER
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

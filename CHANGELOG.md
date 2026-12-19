@@ -18,7 +18,13 @@ Each release's section is used for its GitHub release notes (`.github/workflows/
 - A fixed-size widget fills the whole area Plasma gives it, so its background and visualizer reach the real edges.
 - Card page: the corner buttons and the sync row now fill their box like every other part: Width, Height and Opacity can be set, and the buttons and the sync text grow or shrink to fit.
 - Visualizer: the cover's colors are pushed toward a saturated mid tone on the bars and waves (they were the soft, light tones made for text). New setting Visualizer, Colors, **Cover color strength** (80 % by default, 0 = as before).
+- Sparkles and Gravity sparks now spawn their sparks on every beat. They used to need a paint on the very frame the beat started, so most beats were missed whenever the canvas painted less often than the music updated. A new test (`tests/viz.test.js`) runs every canvas style on silence, loud music and odd sizes, and checks the beats.
 - Sparkles and Gravity sparks: the bars under the sparks are drawn much stronger (85 % instead of 35 % opacity), so their color shows.
+- `lyric-widget.sh` sets up a new system by itself: it installs the build tools (pacman, apt, dnf or zypper), uses the ready-built package on Arch (checked against `SHA256SUMS`) or builds from source, sets up the romanization, restarts Plasma and runs the system check. New `--source` option; uninstall removes a package install with pacman.
+- Releases now carry a ready-built Arch Linux package (`lyric-widget-<version>-1-x86_64.pkg.tar.zst`, install with `sudo pacman -U`): everything the widget needs, nothing to compile. CI builds it in a clean Arch container (`packaging/release/PKGBUILD`, `build-arch.sh`). The package also installs `setup-romaji.sh` for accurate Japanese romanization.
+- Corner buttons: the buttons keep a sensible size (20 to 40 px), X can be set to 100 %, and a new **Buttons** setting picks Automatic, Side by side or Stacked.
+- Lyrics library: no scrolling. The options are a Song section that is always shown, then folded sections (Language, Timing; one open at a time) in the settings pages' style, with Get lyrics and Save always in view, and they go under the lyrics in a narrow window. Time boxes take any value in seconds, or minutes and seconds (`1:30`), with no 60 s limit.
+- Shorter text across the settings pages.
 
 ## 3.0.1
 

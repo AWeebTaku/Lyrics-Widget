@@ -6,7 +6,15 @@ Synced lyrics, an audio visualizer and a media card for Spotify and YouTube Musi
 
 {{CHANGES}}
 
-### Install (one file, does everything)
+### Install on Arch Linux (ready-built package)
+
+```
+sudo pacman -U lyric-widget-{{VERSION}}-1-x86_64.pkg.tar.zst
+```
+
+Download the `.pkg.tar.zst` file below first. It has everything the widget needs; nothing is built on your machine.
+
+### Install on any distribution (one file, builds from source)
 
 ```
 curl -fsSLO https://github.com/AWeebTaku/Lyrics-Widget/releases/latest/download/lyric-widget.sh
