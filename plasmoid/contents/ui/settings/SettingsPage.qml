@@ -17,6 +17,11 @@ Item {
     required property string pageId
     readonly property var page: Model.pageById(pageId)
     property string query: ""
+    // pages with many groups are split into tabs (page.tabs); one group is open at a time. While searching, every tab is searched.
+    readonly property bool tabbed: !!page.tabs
+    property string tab: page.tabs ? page.tabs[0].id : ""
+    function inTab(section) { return !tabbed || query !== "" || section.tab === tab }
+    function firstIndex() { return page.sections.findIndex(s => inTab(s)) }
     implicitHeight: col.implicitHeight + 2 * Kirigami.Units.largeSpacing
     implicitWidth: Kirigami.Units.gridUnit * 30
 
@@ -80,21 +85,38 @@ Item {
             Layout.fillWidth: true
             Kirigami.SearchField {
                 id: search
+                visible: !root.page.noSearch
                 Layout.fillWidth: true
                 placeholderText: i18n("Search these settings")
                 onTextChanged: root.query = text.trim().toLowerCase()
             }
             QQC2.ToolButton {
-                visible: root.page.sections.length > 1 && root.query === ""
+                visible: root.page.sections.length > 1 && root.query === "" && !root.tabbed
                 icon.name: "view-list-tree"; text: i18n("Open all")
                 display: QQC2.AbstractButton.TextBesideIcon
                 onClicked: root.openAll(true)
             }
             QQC2.ToolButton {
-                visible: root.page.sections.length > 1 && root.query === ""
+                visible: root.page.sections.length > 1 && root.query === "" && !root.tabbed
                 icon.name: "view-list-details"; text: i18n("Close all")
                 display: QQC2.AbstractButton.TextBesideIcon
                 onClicked: root.openAll(false)
+            }
+        }
+        // ---- tabs (pages with many groups)
+        QQC2.TabBar {
+            id: tabs
+            visible: root.tabbed && root.query === ""
+            Layout.fillWidth: true
+            Repeater {
+                model: root.page.tabs ?? []
+                QQC2.TabButton {
+                    required property var modelData
+                    text: i18n(modelData.title)
+                    width: implicitWidth
+                    checked: root.tab === modelData.id
+                    onClicked: root.tab = modelData.id
+                }
             }
         }
         // the preview sits on a quiet stage, centered, so it lines up with the controls below it
@@ -140,9 +162,11 @@ Item {
                 required property var modelData
                 required property int index
                 section: modelData
-                first: index === 0
+                first: index === root.firstIndex()
+                shownInTab: root.inTab(modelData)
                 kcm: root.kcm
                 query: root.query
+                onOpened: if (root.tabbed) root.closeOthers(this)
             }
         }
         QQC2.Label {
@@ -150,6 +174,12 @@ Item {
             text: i18n("Nothing here matches \"%1\".", root.query)
             opacity: T.muted
             Layout.alignment: Qt.AlignHCenter
+        }
+    }
+    function closeOthers(keep) {
+        for (let i = 0; i < sectionsRepeater.count; ++i) {
+            const it = sectionsRepeater.itemAt(i)
+            if (it && it !== keep && !it.plain) it.open = false
         }
     }
     function openAll(on) {

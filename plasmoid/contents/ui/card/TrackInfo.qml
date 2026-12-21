@@ -16,6 +16,7 @@ Item {
     property int titleSize: 15
     property int maxHeadlineLines: 2
     property int align: Text.AlignLeft
+    property int vAlign: 0               // where the lines sit in a taller place: 0 top, 1 middle, 2 bottom
     property color textColor: "white"
     property color titleColor: textColor     // the song title (the artist keeps dimColor)
     property color dimColor: "#b0ffffff"
@@ -25,11 +26,14 @@ Item {
 
     implicitHeight: col.implicitHeight
     clip: true
+    // a place too small for the lines shrinks them to fit, towards the side they are aligned to
+    readonly property real fit: col.implicitHeight > 0 && height > 0 ? Math.min(1, height / col.implicitHeight) : 1
+    readonly property real inset: textStyle === 2 ? 6 : 0       // room for the frosted plate, so the clip does not cut it
 
     Rectangle {      // frosted plate
         visible: root.textStyle === 2
-        anchors.fill: col
-        anchors.margins: -6
+        x: col.x - 6; y: col.y - 6
+        width: col.width * root.fit + 12; height: col.implicitHeight * root.fit + 12
         radius: 8
         color: "#26ffffff"
         border.width: 1; border.color: "#33ffffff"
@@ -58,7 +62,7 @@ Item {
             elide: ln.overflow && root.scroll && !root.calm ? Text.ElideNone : Text.ElideRight
             width: ln.overflow && root.scroll && !root.calm ? implicitWidth : ln.width
             horizontalAlignment: root.align
-            x: ln.overflow ? 0 : 0
+            x: 0
             SequentialAnimation on x {
                 running: ln.overflow && root.scroll && !root.calm && root.visible
                 loops: Animation.Infinite
@@ -72,7 +76,11 @@ Item {
 
     Column {
         id: col
-        width: parent.width
+        x: root.inset
+        width: parent.width - 2 * root.inset
+        y: root.inset + Math.max(0, root.height - 2 * root.inset - implicitHeight * root.fit) * root.vAlign / 2
+        scale: root.fit
+        transformOrigin: root.align === Text.AlignRight ? Item.TopRight : root.align === Text.AlignHCenter ? Item.Top : Item.TopLeft
         spacing: root.headline ? 6 : 1
         Text {
             visible: root.headline

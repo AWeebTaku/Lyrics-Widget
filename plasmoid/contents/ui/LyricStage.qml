@@ -19,6 +19,9 @@ Item {
     readonly property int textAlign: hAlign === 0 ? Text.AlignLeft : hAlign === 2 ? Text.AlignRight : Text.AlignHCenter
     property color curColor: cfg.textColor
     property color sideColor: cfg.dimColor
+    property color highlightColor: cfg.highlightColor
+    property color shadowColor: cfg.shadowColor
+    property color outlineColor: cfg.outlineColor
     property var curColors: []   // several colors for the current line (see StyledText)
     property int curFlow: 5
     property real elapsed: -1          // karaoke: ms into the current line, -1 = off
@@ -82,6 +85,7 @@ Item {
         StyledText {
             id: p
             cfg: stage.cfg
+            highlightColor: stage.highlightColor; shadowColor: stage.shadowColor; outlineColor: stage.outlineColor
             visible: stage.showSides && stage.cfg.sideSize > 0
             width: parent.width
             height: implicitHeight
@@ -93,6 +97,7 @@ Item {
         StyledText {
             id: c
             cfg: stage.cfg
+            highlightColor: stage.highlightColor; shadowColor: stage.shadowColor; outlineColor: stage.outlineColor
             isCurrent: true
             width: parent.width
             visible: stage.cfg.mainSize > 0
@@ -114,6 +119,7 @@ Item {
         StyledText {
             id: n
             cfg: stage.cfg
+            highlightColor: stage.highlightColor; shadowColor: stage.shadowColor; outlineColor: stage.outlineColor
             visible: stage.showSides && stage.cfg.sideSize > 0
             width: parent.width
             height: implicitHeight

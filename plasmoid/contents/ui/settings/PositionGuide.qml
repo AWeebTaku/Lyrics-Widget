@@ -33,10 +33,6 @@ RowLayout {
             x: pic.ox + pic.ww * 0.38; y: pic.oy + pic.wh * 0.34; width: pic.ww * 0.42; height: pic.wh * 0.42
             color: Qt.alpha(guide.accent, 0.35); border.width: 2; border.color: guide.accent; radius: 3
             QQC2.Label { anchors.centerIn: parent; text: i18n("content"); font.pixelSize: guide.small }
-            Rectangle {      // padding: the space between the box and what it holds
-                anchors { fill: parent; margins: 7 }
-                color: "transparent"; border.width: 1; border.color: Qt.alpha(guide.line, 0.6)
-            }
         }
         // from the part's top-left corner to the two edges: this distance is X and Y
         Rectangle { x: pic.ox; y: part.y; width: part.x - pic.ox; height: 2; color: guide.accent }
@@ -58,10 +54,11 @@ RowLayout {
         Layout.alignment: Qt.AlignTop
         spacing: Kirigami.Units.smallSpacing
         component Tip: QQC2.Label { Layout.fillWidth: true; wrapMode: Text.WordWrap }
-        Tip { text: i18n("<b>X</b>, <b>Y</b>: the part's top-left corner.") }
+        Tip { text: i18n("<b>X</b>, <b>Y</b>: where the part's space starts (its top-left corner).") }
         Tip { text: i18n("X goes right, Y goes down. 0 % is the left / top edge.") }
-        Tip { text: i18n("<b>Width</b>, <b>Height</b>: 100 % reaches the edge.") }
-        Tip { text: i18n("<b>Margin</b> is space outside, <b>padding</b> space inside.") }
-        Tip { text: i18n("Parts stay inside the widget.") }
+        Tip { text: i18n("<b>Width</b>, <b>Height</b>: the size of the space. 100 % is the whole widget.") }
+        Tip { text: i18n("Cover, buttons, seek bar and sync row keep their size inside the space. <b>Align</b> says where, <b>Scale</b> sizes them (never past the space).") }
+        Tip { text: i18n("<b>Margin</b> keeps space around the part: a part that fills its space gets smaller, the cover and buttons move.") }
+        Tip { text: i18n("A space stops at the widget's edge; moving never resizes it.") }
     }
 }

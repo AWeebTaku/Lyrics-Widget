@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "model.js" as Model
@@ -14,6 +15,8 @@ Item {
     required property var section
     required property var kcm
     property bool first: false
+    property bool shownInTab: true          // on a tabbed page: this group belongs to the tab being shown
+    signal opened()
     property string query: ""
     readonly property bool plain: section.plain === true      // the page's only group: no heading, never folded
     property bool open: plain || section.open === true || first
@@ -28,7 +31,8 @@ Item {
     function shown(r) {
         if (r.panel && !inPanel) return false
         if (r.type === "part" && !Layouts.partsFor(kcm.cfg_layoutMode ?? 2).some(p => p.id === r.part)) return false      // the layout in use has no such part
-        if (!Model.whenMet(r.when, k => kcm["cfg_" + k])) return false
+        const win = card.Window.window
+        if (!Model.whenMet(r.when, k => kcm["cfg_" + k] ?? (win && win.get ? win.get(k) : undefined))) return false
         const get = k => Plasmoid.configuration[k]
         if (r.type === "managed") return Model.managedBy(r.managed, get)       // the notice shows only while the card takes over
         if (r.hideWhen && [].concat(r.hideWhen).some(h => Model.managedBy(h, get))) return false
@@ -44,7 +48,7 @@ Item {
     }
     readonly property bool resettable: section.rows.some(r => Model.rowKeys(r).length > 0)
 
-    visible: count > 0
+    visible: count > 0 && shownInTab
     Layout.fillWidth: true
     implicitHeight: col.implicitHeight
 
@@ -71,7 +75,7 @@ Item {
                 visible: headHover.hovered
             }
             HoverHandler { id: headHover }
-            TapHandler { onTapped: card.open = !card.open }
+            TapHandler { onTapped: { card.open = !card.open; if (card.open) card.opened() } }
             RowLayout {
                 id: head
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }

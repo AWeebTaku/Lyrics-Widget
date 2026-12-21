@@ -20,6 +20,9 @@
     <entry name="panelColor" type="String">
       <default>#a0101018</default>
     </entry>
+    <entry name="panelColorSource" type="Int">
+      <default>0</default>
+    </entry>
     <entry name="panelRadius" type="Int">
       <default>0</default>
     </entry>
@@ -59,6 +62,9 @@
     <entry name="shadowColor" type="String">
       <default>#b0000000</default>
     </entry>
+    <entry name="shadowColorSource" type="Int">
+      <default>0</default>
+    </entry>
     <entry name="shadowX" type="Int">
       <default>2</default>
     </entry>
@@ -74,6 +80,9 @@
     <entry name="outlineColor" type="String">
       <default>#000000</default>
     </entry>
+    <entry name="outlineColorSource" type="Int">
+      <default>0</default>
+    </entry>
     <entry name="outlineWidth" type="Int">
       <default>2</default>
     </entry>
@@ -82,6 +91,9 @@
     </entry>
     <entry name="highlightColor" type="String">
       <default>#40ffffff</default>
+    </entry>
+    <entry name="highlightColorSource" type="Int">
+      <default>0</default>
     </entry>
     <entry name="highlightPadX" type="Int">
       <default>16</default>
@@ -505,9 +517,6 @@
     </entry>
     <entry name="titleSize" type="Int">
       <default>15</default>
-    </entry>
-    <entry name="textAlign" type="Int">
-      <default>0</default>
     </entry>
     <entry name="showSource" type="Bool">
       <default>false</default>

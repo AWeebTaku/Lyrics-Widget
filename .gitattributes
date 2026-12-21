@@ -1,0 +1,10 @@
+# Line endings: text files are LF everywhere; pictures and compiled shaders are never touched.
+* text=auto eol=lf
+*.png binary
+*.qsb binary
+*.svg text
+# Written by `node tools/gen-settings.js` from settings/model.js: collapsed in diffs, left out of the language statistics.
+plasmoid/contents/ui/config*.qml linguist-generated=true
+plasmoid/contents/ui/settings/*Panel.qml linguist-generated=true
+# The website and the gallery pictures are not the project's code.
+docs/** linguist-documentation

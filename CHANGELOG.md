@@ -2,6 +2,21 @@
 
 Each release's section is used for its GitHub release notes (`.github/workflows/release.yml`), so keep the heading as `## <version>`.
 
+## 3.2.0
+
+- New **About** page in the settings: the version, what is new, links, and a button that checks GitHub for a newer release (only when you press it).
+- The Card page has a clearer layout. Its 13 groups are in three tabs (Layout, Parts, Hover and panel), one group open at a time, and each part's settings are one block: name, Reset and Shown switch on top, then Place and size, Inside the space and Margin.
+- Card parts are spaces, like a div in a web page. X and Y move the space and Width and Height size it (100 % is the whole widget). Moving never changes a size, and a space stops at the widget's edge.
+- Every part has **Align** (a 3 x 3 grid) and **Scale**. The cover, buttons, seek bar, corner buttons and sync row keep their own size inside the space; Scale makes them bigger or smaller, never past the space. The text, clock and card panel fill the space; Scale is how much of it they take. The lyrics and visualizer have one Align, the same as on their own pages.
+- Margin only: Padding is gone, since it did the same thing. Margin moves the cover and buttons and shrinks the parts that fill their space.
+- A **Color: From the cover** switch for the cover frame, card panel, clock, corner buttons and sync row. The card panel and the lyrics' shadow, outline and highlight also have **Color from**: the cover or my own color.
+- The corner buttons and the sync row moved into the Buttons group, and follow the Hidden switch (in wide layouts they showed although it said Hidden).
+- Title and artist follow Align, shrink to fit a small space, keep the frosted plate whole, and the details drawer stays inside the widget.
+- Settings of a kind look and work the same: every alignment is the Align grid, every number a typeable box, every on/off setting a switch.
+- Buttons shrink to fit their box and each clickable area is exactly the round button, so previous no longer misses with shuffle and repeat on.
+- Fixed a title being cut to just the artist ("Radiohead - Let Down + Choir (Complete) NEW VERSION" was searched as "Radiohead").
+- Fixed the visualizer-style test name that stopped `-DBUILD_TESTS=ON` from configuring. GitHub actions are kept current by Dependabot.
+
 ## 3.1.0
 
 - Romanization now covers more languages: Russian, Greek, Arabic, Hebrew, Thai, Hindi and other scripts, besides Japanese, Korean and Chinese.

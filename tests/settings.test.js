@@ -14,10 +14,10 @@ for (const m of xml.matchAll(/<entry name="(\w+)" type="(\w+)">([\s\S]*?)<\/entr
 // which main.xml types a row type may store in
 const stores = { bool: ["Bool"], int: ["Int"], real: ["Double"], color: ["String"], text: ["String"], file: ["String"], font: ["String"],
                  flow: ["Int"], palette: ["Int"], pair: ["Int"], align: ["Int"], colors: ["String"], eq: ["StringList"], source: ["String"], sites: ["String"] };
-const noKey = ["presets", "part", "layouttools", "spotify", "queuecheck", "browsercheck", "browser", "info", "managed"];
+const noKey = ["presets", "part", "layouttools", "spotify", "queuecheck", "browsercheck", "browser", "info", "managed", "about"];
 const seenKeys = {};
 const pageFiles = { general: "configGeneral.qml", lyrics: "configLyrics.qml", visualizer: "configVisualizer.qml", audio: "configAudio.qml",
-                    card: "configCard.qml", looks: "configLooks.qml", sources: "configAccounts.qml" };
+                    card: "configCard.qml", looks: "configLooks.qml", sources: "configAccounts.qml", about: "configAbout.qml" };
 
 function defOf(k) { return entries[k] ? entries[k].def : undefined; }
 function inRange(v, lo, hi) { return +v >= lo && +v <= hi; }
@@ -80,6 +80,73 @@ for (const p of M.pages) {
     // the shape a list takes inside QML: an object with a length, not an Array
     const like = { 0: { key: "a", in: [1] }, 1: { key: "b", in: [false] }, length: 2 };
     check(!M.whenMet(like, get) && M.whenMet({ 0: { key: "a", in: [1] }, length: 1 }, get), "whenMet: an array-like list");
+}
+// Place of the lyrics and visualizer: in Card while the card is on (a row that only shows another page's setting), on their own pages otherwise
+{
+    const owner = k => M.pages.filter(p => M.pageKeys(p).includes(k)).map(p => p.id);
+    const rows = id => M.pages.find(p => p.id === id).sections.flatMap(s => s.rows);
+    for (const [a, b] of [["lyricsHAlign", "lyricsVAlign"], ["vizHAlign", "vizVAlign"]]) {
+        const part = a.startsWith("lyrics") ? "lyrics" : "viz";
+        check(rows("card").some(r => r.type === "part" && r.part === part), `card has the ${part} part, whose one Align edits ${a} and ${b}`);
+        const src = fs.readFileSync(ui + "settings/LayoutPart.qml", "utf8");
+        check(src.includes(`"${a}", "${b}"`), `the part editor's Align writes ${a} and ${b}`);
+        check(owner(a).length === 1 && owner(a)[0] !== "card", `${a} stays owned by its own page`);
+        const own = M.pages.flatMap(p => p.sections.flatMap(s => s.rows)).find(r => !r.other && r.keys && r.keys[0] === a);
+        check(own && [].concat(own.hideWhen).includes("card"), `${a}: its own page hides it while the card is on`);
+    }
+    const on = k => ({ showCard: true, layoutMode: 2 })[k], off = k => ({ showCard: false, layoutMode: 2 })[k];
+    check(M.managedBy("card", on) && !M.managedBy("card", off), "managedBy card follows showCard");
+}
+// Color from: the cover or my own, for the panel and the lyrics' shadow, outline and highlight
+{
+    const xml = fs.readFileSync(ui + "../config/main.xml", "utf8");
+    const Qt = { alpha: (c, a) => `alpha(${c},${a})`, darker: (c, f) => `darker(${c},${f})`, lighter: (c, f) => `lighter(${c},${f})` };
+    const C = new Function("Qt", fs.readFileSync(ui + "card/colors.js", "utf8").replace(".pragma library", "") + ";return {resolve, fromCover}")(Qt);
+    for (const role of ["panel", "shadow", "outline", "highlight"]) {
+        const key = role + "ColorSource";
+        check(new RegExp(`name="${key}" type="Int">\\s*<default>0</default>`).test(xml), `${key} exists and starts as "My color", so saved colors keep working`);
+        check(C.resolve(role, 0, "#123456", "#abcdef") === "#123456", `${role}: My color gives the user's color`);
+        check(String(C.resolve(role, 1, "#123456", "#abcdef")).includes("#abcdef"), `${role}: From the cover is made from the cover color`);
+    }
+    const rows = M.pages.flatMap(p => p.sections.flatMap(s => s.rows));
+    for (const k of ["panelColor", "shadowColor", "outlineColor", "highlightColor"]) {
+        const own = rows.find(r => r.key === k + "Source" && !r.other);
+        check(own && own.options.length === 2 && own.values.join() === "1,0", `${k}: the cover or my own color, nothing else`);
+        const mine = rows.find(r => r.key === k && !r.other);
+        check(mine && [].concat(mine.when).some(w => w.key === k + "Source" && w.in.includes(0)), `${k}: the color box shows only for My color`);
+    }
+    check(!rows.some(r => r.type === "align" && r.other), "Card has no second Align for the lyrics or the visualizer: their part has the one");
+    check(rows.some(r => r.other && r.key === "panelColorSource") && rows.some(r => r.other && r.key === "panelColor"), "the card panel has the color choice in Card");
+}
+// every setting of a kind looks and works the same way
+{
+    const rows = M.pages.flatMap(p => p.sections.flatMap(s => s.rows));
+    // a place is always the 3 x 3 grid called Align; a dropdown never stands in for one
+    for (const r of rows.filter(r => r.type === "combo" && /align|place/i.test(r.label || "")))
+        check(false, `${r.key}: "${r.label}" is a dropdown; alignment is the 3 x 3 grid`);
+    for (const r of rows.filter(r => r.type === "align"))
+        check(/^(Align|Lyrics align|Visualizer align|Keep this part of the picture)$/.test(r.label), `${r.keys[0]}: an alignment is labelled Align, not "${r.label}"`);
+    // numbers are the typeable box, on/off is a switch: no SpinBox, no CheckBox in the settings pages (the sites list is a list of items)
+    const dir = ui + "settings/";
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".qml") && !/^config/.test(f) && f !== "SitesList.qml")) {
+        const src = fs.readFileSync(dir + f, "utf8");
+        check(!/QQC2\.SpinBox|\bSpinBox \{/.test(src.replace(/\/\/.*$/gm, "")), `${f}: a SpinBox (the number box is typeable)`);
+        check(!/QQC2\.CheckBox/.test(src), `${f}: a CheckBox (an on/off setting is a switch)`);
+    }
+}
+// About: registered in both settings windows, and its "what is new" is the CHANGELOG as it stands, for the version being built
+{
+    const meta = JSON.parse(fs.readFileSync(ui + "../../metadata.json", "utf8")).KPlugin.Version;
+    const log = fs.readFileSync(ui + "../../../CHANGELOG.md", "utf8");
+    const top = /^## (\d+\.\d+\.\d+)/m.exec(log);
+    check(top && top[1] === meta, `the newest CHANGELOG section (${top && top[1]}) is the widget's version (${meta})`);
+    const notes = fs.readFileSync(ui + "settings/whatsnew.js", "utf8");
+    check(notes.includes(`"version": "${meta}"`), "settings/whatsnew.js lists this version (run node tools/gen-settings.js)");
+    check(/configAbout\.qml/.test(fs.readFileSync(ui + "../config/config.qml", "utf8")), "Plasma's settings dialog lists the About page");
+    check(/about: "AboutPanel"/.test(fs.readFileSync(ui + "SettingsWindow.qml", "utf8")), "the widget's settings window lists the About page");
+    check(M.pages.some(p => p.id === "about") && fs.existsSync(ui + "settings/AboutInfo.qml") && fs.existsSync(ui + "settings/AboutPanel.qml"), "the About page and its files exist");
+    const info = fs.readFileSync(ui + "settings/AboutInfo.qml", "utf8");
+    check(/onClicked: about\.check\(\)/.test(info) && !/Component\.onCompleted\s*:\s*(about\.)?check\(/.test(info), "the update check runs only from the button");
 }
 // the preset manager's own keys belong to the Looks page
 for (const k of ["vizUserPresets", "vizFavourites"]) (seenKeys[k] = seenKeys[k] || []).push("looks");

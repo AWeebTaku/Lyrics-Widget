@@ -1,0 +1,9 @@
+# Keeps the GitHub Actions the workflows use up to date: a pull request when a new version of one comes out.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "ci"

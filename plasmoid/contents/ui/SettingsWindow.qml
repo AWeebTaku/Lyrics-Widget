@@ -45,7 +45,7 @@ QQC2.ApplicationWindow {
 
     readonly property var pages: Model.pages
     readonly property var files: ({ general: "GeneralPanel", lyrics: "LyricsPanel", visualizer: "VisualizerPanel", audio: "AudioPanel",
-                                    card: "CardPanel", looks: "LooksPanel", sources: "SourcesPanel" })
+                                    card: "CardPanel", looks: "LooksPanel", sources: "SourcesPanel", about: "AboutPanel" })
 
     function panel(i) { return panels.itemAt(i) ? panels.itemAt(i).item : null }
     function load() {

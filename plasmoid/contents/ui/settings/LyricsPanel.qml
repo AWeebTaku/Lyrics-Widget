@@ -11,8 +11,8 @@ QQC2.ScrollView {
     implicitHeight: 100
     contentWidth: availableWidth
     clip: true
-    readonly property var keys: ["showNeighbours","showRoman","showHeader","animateLines","karaoke","lyricPulse","fontFamily","mainSize","sideSize","currentWeight","sideWeight","fontItalic","fontUnderline","fontCaps","letterSpacing","textColor","dimColor","autoContrast","tintFromArt","tintMode","lyricColorFlow","shadowOn","shadowColor","shadowX","shadowY","shadowBlur","outlineOn","outlineColor","outlineWidth","highlightOn","highlightColor","highlightPadX","highlightPadY","highlightRadius","offsetMs","showSyncControls","hoverButtons","lyricsHAlign","lyricsVAlign","lyricsOffsetX","lyricsOffsetY"]
-    readonly property var defaults: ({"showNeighbours":true,"showRoman":true,"showHeader":true,"animateLines":true,"karaoke":false,"lyricPulse":0,"fontFamily":"","mainSize":34,"sideSize":20,"currentWeight":700,"sideWeight":400,"fontItalic":false,"fontUnderline":false,"fontCaps":0,"letterSpacing":0,"textColor":"#ffffff","dimColor":"#a0ffffff","autoContrast":false,"tintFromArt":false,"tintMode":0,"lyricColorFlow":5,"shadowOn":false,"shadowColor":"#b0000000","shadowX":2,"shadowY":2,"shadowBlur":4,"outlineOn":false,"outlineColor":"#000000","outlineWidth":2,"highlightOn":false,"highlightColor":"#40ffffff","highlightPadX":16,"highlightPadY":4,"highlightRadius":10,"offsetMs":0,"showSyncControls":false,"hoverButtons":true,"lyricsHAlign":1,"lyricsVAlign":1,"lyricsOffsetX":0,"lyricsOffsetY":0})
+    readonly property var keys: ["showNeighbours","showRoman","showHeader","animateLines","karaoke","lyricPulse","fontFamily","mainSize","sideSize","currentWeight","sideWeight","fontItalic","fontUnderline","fontCaps","letterSpacing","textColor","dimColor","autoContrast","tintFromArt","tintMode","lyricColorFlow","shadowOn","shadowColorSource","shadowColor","shadowX","shadowY","shadowBlur","outlineOn","outlineColorSource","outlineColor","outlineWidth","highlightOn","highlightColorSource","highlightColor","highlightPadX","highlightPadY","highlightRadius","offsetMs","showSyncControls","hoverButtons","lyricsHAlign","lyricsVAlign","lyricsOffsetX","lyricsOffsetY"]
+    readonly property var defaults: ({"showNeighbours":true,"showRoman":true,"showHeader":true,"animateLines":true,"karaoke":false,"lyricPulse":0,"fontFamily":"","mainSize":34,"sideSize":20,"currentWeight":700,"sideWeight":400,"fontItalic":false,"fontUnderline":false,"fontCaps":0,"letterSpacing":0,"textColor":"#ffffff","dimColor":"#a0ffffff","autoContrast":false,"tintFromArt":false,"tintMode":0,"lyricColorFlow":5,"shadowOn":false,"shadowColorSource":0,"shadowColor":"#b0000000","shadowX":2,"shadowY":2,"shadowBlur":4,"outlineOn":false,"outlineColorSource":0,"outlineColor":"#000000","outlineWidth":2,"highlightOn":false,"highlightColorSource":0,"highlightColor":"#40ffffff","highlightPadX":16,"highlightPadY":4,"highlightRadius":10,"offsetMs":0,"showSyncControls":false,"hoverButtons":true,"lyricsHAlign":1,"lyricsVAlign":1,"lyricsOffsetX":0,"lyricsOffsetY":0})
 
     property bool cfg_showNeighbours
     property bool cfg_showNeighboursDefault
@@ -58,6 +58,8 @@ QQC2.ScrollView {
     property int cfg_lyricColorFlowDefault
     property bool cfg_shadowOn
     property bool cfg_shadowOnDefault
+    property int cfg_shadowColorSource
+    property int cfg_shadowColorSourceDefault
     property string cfg_shadowColor
     property string cfg_shadowColorDefault
     property int cfg_shadowX
@@ -68,12 +70,16 @@ QQC2.ScrollView {
     property int cfg_shadowBlurDefault
     property bool cfg_outlineOn
     property bool cfg_outlineOnDefault
+    property int cfg_outlineColorSource
+    property int cfg_outlineColorSourceDefault
     property string cfg_outlineColor
     property string cfg_outlineColorDefault
     property int cfg_outlineWidth
     property int cfg_outlineWidthDefault
     property bool cfg_highlightOn
     property bool cfg_highlightOnDefault
+    property int cfg_highlightColorSource
+    property int cfg_highlightColorSourceDefault
     property string cfg_highlightColor
     property string cfg_highlightColorDefault
     property int cfg_highlightPadX

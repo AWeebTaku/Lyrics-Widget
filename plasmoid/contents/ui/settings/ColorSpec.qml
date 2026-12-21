@@ -98,10 +98,9 @@ ColumnLayout {
     RowLayout {
         visible: spec.cfg.sourceType === 7
         QQC2.Label { text: i18n("From") }
-        QQC2.SpinBox { from: 0; to: 360; value: spec.cfg.hueStart; onValueModified: spec.put("hueStart", value) }
+        NumberBox { from: 0; to: 360; shown: spec.cfg.hueStart; fmt: v => v + " °"; onCommit: (v) => spec.put("hueStart", v) }
         QQC2.Label { text: i18n("to") }
-        QQC2.SpinBox { from: 0; to: 360; value: spec.cfg.hueEnd; onValueModified: spec.put("hueEnd", value) }
-        QQC2.Label { text: i18n("degrees") }
+        NumberBox { from: 0; to: 360; shown: spec.cfg.hueEnd; fmt: v => v + " °"; onCommit: (v) => spec.put("hueEnd", v) }
     }
     Rectangle {
         visible: spec.cfg.sourceType === 7
@@ -120,15 +119,13 @@ ColumnLayout {
             currentIndex: spec.cfg.colorsOrientation
             onActivated: spec.put("colorsOrientation", currentIndex)
         }
-        QQC2.CheckBox { text: i18n("Reverse"); visible: spec.cfg.sourceType === 2; checked: spec.cfg.reverseList; onToggled: spec.put("reverseList", checked) }
-        QQC2.CheckBox { text: i18n("Smooth blend"); visible: spec.cfg.sourceType === 2; checked: spec.cfg.smoothGradient; onToggled: spec.put("smoothGradient", checked) }
+        QQC2.Switch { visible: spec.cfg.sourceType === 2; checked: spec.cfg.reverseList; onToggled: spec.put("reverseList", checked) }
+        QQC2.Label { visible: spec.cfg.sourceType === 2; text: i18n("Reverse") }
+        QQC2.Switch { visible: spec.cfg.sourceType === 2; checked: spec.cfg.smoothGradient; onToggled: spec.put("smoothGradient", checked) }
+        QQC2.Label { visible: spec.cfg.sourceType === 2; text: i18n("Smooth blend") }
     }
     RowLayout {
         QQC2.Label { text: i18n("Opacity") }
-        QQC2.SpinBox {
-            from: 0; to: 100; value: Math.round(spec.cfg.alpha * 100)
-            textFromValue: v => v + "%"
-            onValueModified: spec.put("alpha", value / 100)
-        }
+        NumberBox { from: 0; to: 100; shown: Math.round(spec.cfg.alpha * 100); fmt: v => v + " %"; onCommit: (v) => spec.put("alpha", v / 100) }
     }
 }

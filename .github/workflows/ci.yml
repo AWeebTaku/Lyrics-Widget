@@ -11,7 +11,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: JS tests (layouts, presets, settings, visualizer styles)
         run: for t in tests/*.test.js; do echo "== $t"; node "$t"; done
       - name: The generated settings pages are up to date

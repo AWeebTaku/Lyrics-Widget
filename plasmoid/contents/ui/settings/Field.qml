@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import QtQuick.Window
 import QtQuick.Dialogs
 import QtCore
 import Qt.labs.folderlistmodel
@@ -16,13 +17,19 @@ ColumnLayout {
     required property var row
     required property var kcm
     readonly property real labelWidth: Kirigami.Units.gridUnit * T.labelUnits
-    readonly property bool wide: ["presets", "colors", "eq", "spotify", "queuecheck", "browsercheck", "browser", "sites", "info", "managed", "part", "layouttools"].indexOf(row.type) >= 0
+    readonly property bool wide: ["presets", "colors", "eq", "spotify", "queuecheck", "browsercheck", "browser", "sites", "info", "managed", "part", "layouttools", "about"].indexOf(row.type) >= 0
     readonly property bool inlineHint: !wide && row.type !== "text"     // the hint follows the control on its line
-    readonly property var value: row.key ? kcm["cfg_" + row.key] : undefined
+    readonly property var value: row.key ? (row.other && win && win.get ? win.get(row.key) : kcm["cfg_" + row.key]) : undefined
     spacing: 2
 
-    function get(key) { return kcm["cfg_" + key] }
-    function put(key, v) { if (kcm["cfg_" + key] !== v) kcm["cfg_" + key] = v }
+    // a row marked `other` shows a setting that another page owns (the Place of the lyrics and visualizer, shown in Card while the card
+    // places them): it goes through the settings window, which keeps every page that holds the setting in step
+    readonly property var win: Window.window
+    function get(key) { return row.other && win && win.get ? win.get(key) : kcm["cfg_" + key] }
+    function put(key, v) {
+        if (row.other && win && win.setKey) { if (win.get(key) !== v) win.setKey(key, v); return }
+        if (kcm["cfg_" + key] !== v) kcm["cfg_" + key] = v
+    }
 
     // ---- name and control on one line
     RowLayout {
@@ -70,7 +77,7 @@ ColumnLayout {
         }
     }
     // ---- the larger controls take the whole width, under their name
-    QQC2.Label { visible: f.wide && !!f.row.label; text: f.row.label ?? ""; font.weight: Font.DemiBold }
+    QQC2.Label { visible: f.wide && !!f.row.label && f.row.type !== "part"; text: f.row.label ?? ""; font.weight: Font.DemiBold }
     Loader {
         active: f.visible && f.wide
         visible: f.wide
@@ -89,6 +96,7 @@ ColumnLayout {
             case "managed": return managedC
             case "part": return partC
             case "layouttools": return layoutToolsC
+            case "about": return aboutC
             }
             return null
         }
@@ -257,8 +265,9 @@ ColumnLayout {
         }
     }
     Component { id: presetsC; PresetsPanel { kcm: f.kcm } }
-    Component { id: partC; LayoutPart { kcm: f.kcm; partId: f.row.part } }
+    Component { id: partC; LayoutPart { kcm: f.kcm; partId: f.row.part; title: f.row.label ?? "" } }
     Component { id: layoutToolsC; LayoutTools { kcm: f.kcm } }
+    Component { id: aboutC; AboutInfo {} }
     Component { id: spotifyC; SpotifyCheck { kcm: f.kcm } }
     Component { id: queueCheckC; QueueCheck {} }
     Component { id: browserCheckC; QueueCheck { browser: true } }

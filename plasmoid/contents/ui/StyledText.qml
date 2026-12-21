@@ -10,6 +10,9 @@ Item {
     id: root
 
     required property var cfg
+    property color highlightColor: cfg.highlightColor      // these three can come from the cover: the stage passes the colors in use
+    property color shadowColor: cfg.shadowColor
+    property color outlineColor: cfg.outlineColor
     property bool isCurrent: false          // the line being sung: weight and highlight differ
     property string text
     property color color: "white"
@@ -68,7 +71,7 @@ Item {
     Rectangle {
         visible: root.isCurrent && root.cfg.highlightOn && root.text !== ""
         radius: root.cfg.highlightRadius
-        color: root.cfg.highlightColor
+        color: root.highlightColor
         width: root.contentWidth + 2 * root.cfg.highlightPadX
         height: root.contentHeight + 2 * root.cfg.highlightPadY
         x: (root.horizontalAlignment === Text.AlignLeft ? 0
@@ -112,7 +115,7 @@ Item {
         visible: root.cfg.shadowOn && root.text !== ""
         dx: root.cfg.shadowX
         dy: root.cfg.shadowY
-        color: root.cfg.shadowColor
+        color: root.shadowColor
         layer.enabled: root.cfg.shadowOn && root.cfg.shadowBlur > 0
         layer.effect: MultiEffect {
             autoPaddingEnabled: true
@@ -127,7 +130,7 @@ Item {
         model: root.cfg.outlineOn && root.text !== "" ? 8 : 0
         Face {
             required property int index
-            color: root.cfg.outlineColor
+            color: root.outlineColor
             dx: Math.cos(index * Math.PI / 4) * root.cfg.outlineWidth
             dy: Math.sin(index * Math.PI / 4) * root.cfg.outlineWidth
         }

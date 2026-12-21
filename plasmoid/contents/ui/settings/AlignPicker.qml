@@ -7,6 +7,7 @@ Grid {
     id: grid
     property int h: 1
     property int v: 1
+    property real cell: Kirigami.Units.gridUnit * 1.6
     signal picked(int h, int v)
     columns: 3
     spacing: 3
@@ -16,7 +17,7 @@ Grid {
             id: cell
             required property int index
             readonly property bool on: grid.h === index % 3 && grid.v === Math.floor(index / 3)
-            width: Kirigami.Units.gridUnit * 1.6; height: width
+            width: grid.cell; height: width
             radius: T.radiusSmall
             color: on ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, hover.hovered ? 0.16 : T.plateHover)
             border.width: 1

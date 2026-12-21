@@ -1,6 +1,7 @@
 import QtQuick
 import "../"
 import "../viz"
+import "../card/colors.js" as CardColors
 
 // A live preview of the lyric text for the Lyrics page: a made-up song, the current line moving on every few seconds, drawn
 // with the same text styling as the widget (StyledText) from the settings in force in `s` (the page's unsaved values).
@@ -23,6 +24,11 @@ Rectangle {
         fontCaps: 0, letterSpacing: 0, shadowOn: false, shadowColor: "#80000000", shadowX: 1, shadowY: 1, shadowBlur: 0,
         outlineOn: false, outlineColor: "#000000", outlineWidth: 1, highlightOn: false, highlightColor: "#40ffffff",
         highlightPadX: 12, highlightPadY: 4, highlightRadius: 8 })
+    // the colors that may come from the cover: the cover of the song playing, else a sample one
+    readonly property color cover: live && live.palette && live.palette.length > 0 ? live.palette[0] : "#e0875a"
+    readonly property color shadowEff: CardColors.resolve("shadow", s.shadowColorSource ?? 0, cfg.shadowColor, cover)
+    readonly property color outlineEff: CardColors.resolve("outline", s.outlineColorSource ?? 0, cfg.outlineColor, cover)
+    readonly property color highlightEff: CardColors.resolve("highlight", s.highlightColorSource ?? 0, cfg.highlightColor, cover)
     function fill(d) { const o = Object.assign({}, d); for (const k in s) if (s[k] !== undefined) o[k] = s[k]; return o }
     readonly property int hAlign: [Text.AlignLeft, Text.AlignHCenter, Text.AlignRight][s.lyricsHAlign ?? 1] ?? Text.AlignHCenter
     readonly property bool neighbours: s.showNeighbours ?? true
@@ -54,6 +60,7 @@ Rectangle {
                 width: parent.width
                 height: (isCurrent ? root.mainPx : root.sidePx) * 1.6
                 cfg: root.cfg
+                shadowColor: root.shadowEff; outlineColor: root.outlineEff; highlightColor: root.highlightEff
                 isCurrent: offset === 0
                 text: root.lines[(root.pos + offset + root.lines.length) % root.lines.length]
                 color: isCurrent ? (root.s.textColor ?? "#ffffff") : (root.s.dimColor ?? "#99ffffff")

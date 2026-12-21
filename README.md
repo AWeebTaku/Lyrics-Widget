@@ -1,7 +1,7 @@
 # Lyric Widget for KDE Plasma 6
 
 <!-- badges:start -->
-[![Release](https://img.shields.io/github/v/release/AWeebTaku/Lyrics-Widget?display_name=tag)](https://github.com/AWeebTaku/Lyrics-Widget/releases/latest) [![License](https://img.shields.io/badge/license-GPL--3.0-green)](https://github.com/AWeebTaku/Lyrics-Widget/blob/main/LICENSE) ![C++](https://img.shields.io/badge/C++-00599C?logo=cplusplus&logoColor=white) ![Qt 6](https://img.shields.io/badge/Qt%206-41CD52?logo=qt&logoColor=white) ![KDE Plasma 6](https://img.shields.io/badge/KDE%20Plasma%206-1D99F3?logo=kde&logoColor=white) ![Platform](https://img.shields.io/badge/platform-Linux-lightgrey)
+[![CI](https://github.com/AWeebTaku/Lyrics-Widget/actions/workflows/ci.yml/badge.svg)](https://github.com/AWeebTaku/Lyrics-Widget/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/AWeebTaku/Lyrics-Widget?display_name=tag)](https://github.com/AWeebTaku/Lyrics-Widget/releases/latest) [![License](https://img.shields.io/badge/license-GPL--3.0-green)](https://github.com/AWeebTaku/Lyrics-Widget/blob/main/LICENSE) ![C++](https://img.shields.io/badge/C++-00599C?logo=cplusplus&logoColor=white) ![Qt 6](https://img.shields.io/badge/Qt%206-41CD52?logo=qt&logoColor=white) ![KDE Plasma 6](https://img.shields.io/badge/KDE%20Plasma%206-1D99F3?logo=kde&logoColor=white) ![Platform](https://img.shields.io/badge/platform-Linux-lightgrey)
 <!-- badges:end -->
 
 Synced lyrics on your desktop for **Spotify** and for **YouTube / YouTube Music in a browser**. It also has an audio
@@ -147,15 +147,28 @@ The visualizer draws what **cava** hears. cava is a separate program that analys
 
 1. Install `cava`.
 2. Turn the visualizer on in **General** (or press **Turn it on** on the Visualizer page).
-3. That is usually all. By default it captures the **monitor** of your default sound output, which is everything you hear.
+3. That is usually all. By default cava listens to what your **default sound output** is playing, which is everything you hear.
 
-To capture something else, or if the visualizer stays flat:
+**If the visualizer stays flat or disappears**, cava is listening to the wrong place: sound is going somewhere else than the
+place it listens to. This happens after you change your sound output, plug in headphones, or start a program that takes over
+the sound (an equalizer, a mixer, a virtual device). To fix it:
 
-- List sources with `pactl list sources short` (PipeWire and PulseAudio). Monitors end in `.monitor`.
-- Open **Audio input**, set **Method**, and put the source's name in **Source** (or press **Choose from the list**). Empty
-  means the default output. A microphone or line-in works the same way.
-- Press **Apply**. The widget restarts cava itself.
-- Still nothing: check `cava -v`, that sound is playing and that the source is not muted.
+1. Play some music.
+2. Run `pactl list sources short`. Each line is a place cava can listen. The ones that end in `.monitor` are copies of what is
+   playing on one sound output. Find the `.monitor` line whose last column says **RUNNING**: that output is the one carrying
+   your music. (A line that says IDLE or SUSPENDED hears nothing.)
+3. Open the widget's settings, **Audio input**, set **Method** to `pipewire` (or `pulse` on PulseAudio) and put that name in
+   **Source**, or press **Choose from the list** and pick it. Press **Apply**; the widget restarts cava by itself.
+
+Good to know:
+
+- **Leave Source empty** to follow your default output automatically. Pick a name only when you want to stay on one specific
+  output; if that output goes away or stops being used, the visualizer goes flat until you pick another.
+- A monitor hears the sound *before* anything done after that point. For example, listening to the monitor of an equalizer's
+  input shows the music without the equalizer's changes, and the volume knob on your speakers does not change the bars.
+- A microphone or a line-in is chosen the same way (it is a source without `.monitor`).
+- Still nothing: run `cava -v`, check that sound is playing and that the source is not muted, and run
+  `bash /usr/share/lyric-widget/doctor.sh`.
 
 ### Spotify app (exact lyrics and look-ahead)
 

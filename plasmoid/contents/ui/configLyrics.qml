@@ -56,6 +56,8 @@ KCM.SimpleKCM {
     property int cfg_lyricColorFlowDefault
     property bool cfg_shadowOn
     property bool cfg_shadowOnDefault
+    property int cfg_shadowColorSource
+    property int cfg_shadowColorSourceDefault
     property string cfg_shadowColor
     property string cfg_shadowColorDefault
     property int cfg_shadowX
@@ -66,12 +68,16 @@ KCM.SimpleKCM {
     property int cfg_shadowBlurDefault
     property bool cfg_outlineOn
     property bool cfg_outlineOnDefault
+    property int cfg_outlineColorSource
+    property int cfg_outlineColorSourceDefault
     property string cfg_outlineColor
     property string cfg_outlineColorDefault
     property int cfg_outlineWidth
     property int cfg_outlineWidthDefault
     property bool cfg_highlightOn
     property bool cfg_highlightOnDefault
+    property int cfg_highlightColorSource
+    property int cfg_highlightColorSourceDefault
     property string cfg_highlightColor
     property string cfg_highlightColorDefault
     property int cfg_highlightPadX

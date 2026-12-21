@@ -139,7 +139,13 @@ check(!L.needsResize(8, 0, 0), "a free widget is never too small");
     }
     const panelOn = L.setEdit("{}", 2, "surface", "show", true);
     check(JSON.stringify(L.layout(2, 420, 160, 96, 14, { edits: panelOn }).surface) === JSON.stringify({ x: 0, y: 0, w: 420, h: 160 }), "the card panel can be turned on");
-    check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit(panelOn, 2, "surface", "dx", 10) }).surface.x === 10, "the card panel can be moved");
+    // a part keeps its size when moved: a card panel as big as the widget has nowhere to go, a smaller one moves
+    check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit(panelOn, 2, "surface", "dx", 10) }).surface.w === 420, "a card panel as big as the widget keeps its size when pushed to the right");
+    {
+        const half = L.setEdit(L.setEdit(panelOn, 2, "surface", "sw", 0.5), 2, "surface", "sh", 0.5);
+        const moved = L.layout(2, 420, 160, 96, 14, { edits: L.setEdit(L.setEdit(half, 2, "surface", "fx", 0.25), 2, "surface", "fy", 0.25) }).surface;
+        check(moved.x === 105 && moved.y === 40 && moved.w === 210 && moved.h === 80, "the card panel can be moved: at 25 % it starts there and keeps its half-size");
+    }
     check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit(panelOn, 2, "surface", "show", false) }).surface === null && L.layout(2, 420, 160, 96, 14, { edits: L.setEdit(panelOn, 2, "surface", "show", false) }).backdrop !== null, "hiding the card panel leaves the widget's background");
     // the corner buttons and the sync row: hidden or moved like the rest, and shown even where the layout has no room for them
     check(L.layout(2, 420, 160, 96, 14, { edits: L.setEdit("{}", 2, "tools", "show", false) }).tools === null, "the corner buttons can be hidden");
@@ -147,7 +153,10 @@ check(!L.needsResize(8, 0, 0), "a free widget is never too small");
     check(icon.tools === null, "the icon layout has no corner buttons by itself");
     check(L.layout(11, 64, 64, 96, 14, { edits: L.setEdit("{}", 11, "tools", "show", true) }).tools !== null, "...but they can be turned on");
     // layout 1 (visualizer only) uses layout 0's edits (no card)
-    check(L.layout(1, 480, 200, 96, 14, { edits: L.setEdit("{}", 0, "viz", "dx", 15) }).vizPlace.x === 15, "layouts 0 and 1 share their edits");
+    {
+        const half = L.setEdit(L.setEdit("{}", 0, "viz", "sw", 0.5), 0, "viz", "fx", 0.1);
+        check(L.layout(1, 480, 200, 96, 14, { edits: half }).vizPlace.x === 48, "layouts 0 and 1 share their edits");
+    }
     // where the visualizer goes when the layout does not place it
     const v = { widthPct: 50, heightPct: 40, hAlign: 2, vAlign: 0, offX: -5, offY: 7 };
     const z = L.layout(0, 400, 200, 96, 14, { viz: v });
@@ -195,10 +204,183 @@ check(!L.needsResize(8, 0, 0), "a free widget is never too small");
             const b = L.baseRect(m, id), key = L.partsFor(m).find(p => p.id === id).key;
             check(b && b.w > 0, `layout ${m}: ${id} has a base rect`);
             const o = L.layout(m, w, h, 96, 14, { edits: L.setEdit(L.setEdit("{}", m, id, "dx", 12), m, id, "dy", 6) });
-            check(o[key].x === b.x + 12 && o[key].y === b.y + 6, `layout ${m}: ${id} moves by the stored difference from its base rect`);
+            // moved by the stored difference, but a part that would pass the widget's edge stops flush against it and keeps its size
+            const wantX = Math.min(b.x + 12, w - o[key].w), wantY = Math.min(b.y + 6, h - o[key].h);
+            check(Math.abs(o[key].x - wantX) <= 1 && Math.abs(o[key].y - wantY) <= 1, `layout ${m}: ${id} moves by the stored difference from its base rect`);
         }
     }
     check(L.baseRect(11, "tools") !== null, "the icon's corner buttons have a place to start from when turned on");
+}
+
+// Moving never resizes: X and Y change the place only, a size set in the Card page (sw, sh) stays the same, and a part that would
+// run past the widget's edge stops flush against it with its size unchanged.
+{
+    const W = 1360, H = 150;
+    for (const m of [2, 4, 9, 10]) {
+        const base = L.layout(m, W, H, 96, 14, {});
+        for (const part of L.partsFor(m).filter(p => p.key && p.size && base[p.key])) {
+            const b = base[part.key];
+            for (const [f, v] of [["fx", 0.2], ["fy", 0.3], ["fx", 0.9], ["fy", 0.9]]) {
+                const o = L.layout(m, W, H, 96, 14, { edits: L.setEdit("{}", m, part.id, f, v) })[part.key];
+                check(Math.abs(o.w - b.w) <= 1 && Math.abs(o.h - b.h) <= 1, `layout ${m}: moving ${part.id} (${f} ${v}) keeps its size (${Math.round(b.w)}x${Math.round(b.h)} -> ${Math.round(o.w)}x${Math.round(o.h)})`);
+                check(o.x >= 0 && o.y >= 0 && o.x + o.w <= W + 1 && o.y + o.h <= H + 1, `layout ${m}: ${part.id} stays inside the widget`);
+            }
+        }
+    }
+    // a part that fills its space (the title text): a set size is a share of the whole widget, wherever the box is
+    const e = L.setEdit(L.setEdit("{}", 10, "info", "sw", 0.1), 10, "info", "sh", 0.5);
+    for (const fx of [0, 0.3, 0.6]) {
+        const a = L.layout(10, W, H, 96, 14, { edits: L.setEdit(e, 10, "info", "fx", fx) }).info;
+        check(a && Math.abs(a.w - 136) <= 1 && Math.abs(a.h - 75) <= 1, `a part set to 10 % x 50 % stays that size at X ${fx * 100} %`);
+    }
+    // 100 % at the far end is the widget's edge
+    const flush = L.layout(10, W, H, 96, 14, { edits: L.setEdit(L.setEdit(e, 10, "info", "fx", 1), 10, "info", "fy", 1) }).info;
+    check(flush && Math.abs(flush.x + flush.w - W) <= 1 && Math.abs(flush.y + flush.h - H) <= 1, "X and Y at 100 % put the part flush with the right and bottom edge");
+
+    // a fixed-size element (cover, buttons, corner buttons, sync row): Width and Height set the SPACE, the element keeps its own size in it
+    for (const m of [2, 4, 10]) {
+        const base = L.layout(m, W, H, 96, 14, {});
+        for (const id of ["art", "controls"]) {
+            const part = L.partsFor(m).find(p => p.id === id); if (!part) continue; const b = base[part.key];
+            if (!b) continue;
+            const full = L.setEdit(L.setEdit("{}", m, id, "sw", 1), m, id, "sh", 1);
+            const at = (ah, av) => L.layout(m, W, H, 96, 14, { edits: L.setEdit(L.setEdit(full, m, id, "ah", ah), m, id, "av", av) })[part.key];
+            const tl = at(0, 0), mid = at(1, 1), br = at(2, 2);
+            check(Math.abs(tl.w - b.w) <= 1 && Math.abs(tl.h - b.h) <= 1, `layout ${m}: ${id} keeps its size (${Math.round(b.w)}x${Math.round(b.h)}) when its space is the whole widget`);
+            check(tl.x === 0 && tl.y === 0, `layout ${m}: ${id} aligned top left sits in the corner of its space`);
+            check(Math.abs(mid.x - (W - mid.w) / 2) <= 1 && Math.abs(mid.y - (H - mid.h) / 2) <= 1, `layout ${m}: ${id} aligned middle is in the middle of its space`);
+            check(Math.abs(br.x + br.w - W) <= 1 && Math.abs(br.y + br.h - H) <= 1, `layout ${m}: ${id} aligned bottom right sits in the far corner`);
+        }
+    }
+    // Scale: a fixed-size element is drawn at its own size times Scale, evenly, and never past its space
+    for (const m of [2, 10]) {
+        const base = L.layout(m, W, H, 96, 14, {});
+        for (const id of ["art", "controls", "progress", "tools", "nudge"]) {
+            const part = L.partsFor(m).find(p => p.id === id);
+            if (!part || !base[part.key]) continue;
+            const b = base[part.key];
+            const sc = (pct, extra = "{}") => L.layout(m, W, H, 96, 14, { edits: L.setEdit(L.setEdit(L.setEdit(extra, m, id, "sw", 1), m, id, "sh", 1), m, id, "sc", pct) });
+            const half = sc(50)[part.key], dbl = sc(200)[part.key], huge = sc(500)[part.key];
+            check(Math.abs(half.w - b.w / 2) <= 1.5 && Math.abs(half.h - b.h / 2) <= 1.5, `layout ${m}: ${id} at Scale 50 % is half its size`);
+            check(Math.abs(dbl.w / dbl.h - b.w / b.h) < 0.06 || dbl.w >= W - 1 || dbl.h >= H - 1, `layout ${m}: ${id} keeps its proportions when scaled`);
+            check(huge.w <= W + 1 && huge.h <= H + 1 && huge.x >= 0 && huge.y >= 0 && huge.x + huge.w <= W + 1 && huge.y + huge.h <= H + 1, `layout ${m}: ${id} at Scale 500 % stays inside the widget`);
+            check(Math.abs(sc(100)[part.key].w - b.w) <= 1 && Math.abs(sc(100)[part.key].h - b.h) <= 1, `layout ${m}: ${id} at Scale 100 % is its own size`);
+            check(sc(200).scale[id] !== undefined && sc(200).scale[id] >= 1, `layout ${m}: ${id} reports how much it is scaled`);
+        }
+    }
+    // the space limits the scale: a small space holds a big element only up to its own size
+    {
+        const small = L.setEdit(L.setEdit(L.setEdit("{}", 2, "art", "sw", 0.05), 2, "art", "sh", 0.2), 2, "art", "sc", 400);
+        const a = L.layout(2, W, H, 96, 14, { edits: small }).art;
+        check(a && a.w <= 0.05 * W + 1 && a.h <= 0.2 * H + 1, "Scale 400 % in a small space stops at the space");
+        check(a && Math.abs(a.w - a.h) <= 1, "the cover stays square when the space is not");
+    }
+    // margin and padding never make a fixed-size element smaller: they only move it inside its space; a part that fills its space shrinks
+    for (const m of [2, 4, 10]) {
+        const base = L.layout(m, W, H, 96, 14, {});
+        for (const id of ["art", "controls", "progress", "tools", "nudge"]) {
+            const part = L.partsFor(m).find(p => p.id === id);
+            if (!part || !base[part.key]) continue;
+            const b = base[part.key];
+            for (const f of ["ml", "mr", "mt", "mb", "pl", "pr", "pt", "pb"]) {
+                const o = L.layout(m, W, H, 96, 14, { edits: L.setEdit("{}", m, id, f, 20) })[part.key];
+                check(Math.abs(o.w - b.w) <= 1.5 && Math.abs(o.h - b.h) <= 1.5, `layout ${m}: ${id} keeps its size with ${f} set (${Math.round(b.w)}x${Math.round(b.h)} -> ${Math.round(o.w)}x${Math.round(o.h)})`);
+                check(o.x >= 0 && o.y >= 0 && o.x + o.w <= W + 1 && o.y + o.h <= H + 1, `layout ${m}: ${id} stays inside the widget with ${f} set`);
+            }
+        }
+    }
+    {   // in a space bigger than the element, margin pushes it from the side it is aligned to
+        const full = L.setEdit(L.setEdit("{}", 2, "art", "sw", 1), 2, "art", "sh", 1);
+        const left = L.layout(2, W, H, 96, 14, { edits: L.setEdit(full, 2, "art", "ml", 30) }).art;
+        const right = L.layout(2, W, H, 96, 14, { edits: L.setEdit(L.setEdit(L.setEdit(full, 2, "art", "ah", 2), 2, "art", "av", 2), 2, "art", "mr", 30) }).art;
+        const bottom = L.layout(2, W, H, 96, 14, { edits: L.setEdit(L.setEdit(L.setEdit(full, 2, "art", "ah", 2), 2, "art", "av", 2), 2, "art", "mb", 10) }).art;
+        check(Math.abs(left.x - 30 * W / L.naturalSize(2)[0]) <= 1, "a left margin pushes a left-aligned element in by that much");
+        check(Math.abs(right.x + right.w - (W - 30 * W / L.naturalSize(2)[0])) <= 1, "a right margin pushes a right-aligned element in from the right edge");
+        check(bottom.y + bottom.h < H, "a bottom margin lifts a bottom-aligned element off the edge");
+        const fill = L.layout(2, W, H, 96, 14, { edits: L.setEdit("{}", 2, "info", "ml", 20) }).info;
+        const fillBase = L.layout(2, W, H, 96, 14, {}).info;
+        check(fill.w < fillBase.w, "a part that fills its space gets smaller with margin");
+    }
+    // every part can be aligned: a part that fills its space takes Scale of it (below 100 %) and sits where Align says
+for (const m of [2, 10]) {
+    for (const part of L.partsFor(m).filter(p => p.size && !p.fixed && !p.own)) {
+        const base = L.layout(m, W, H, 96, 14, {})[part.key];
+        if (!base) continue;
+        const at = (ah, av) => L.layout(m, W, H, 96, 14, { edits: L.setEdit(L.setEdit(L.setEdit("{}", m, part.id, "sc", 50), m, part.id, "ah", ah), m, part.id, "av", av) })[part.key];
+        const tl = at(0, 0), mid = at(1, 1), br = at(2, 2);
+        check(Math.abs(tl.w - base.w / 2) <= 1.5 && Math.abs(tl.h - base.h / 2) <= 1.5, `layout ${m}: ${part.id} at Scale 50 % takes half its space`);
+        check(Math.abs(tl.x - base.x) <= 1 && Math.abs(tl.y - base.y) <= 1, `layout ${m}: ${part.id} aligned top left`);
+        check(Math.abs(mid.x + mid.w / 2 - (base.x + base.w / 2)) <= 1 && Math.abs(mid.y + mid.h / 2 - (base.y + base.h / 2)) <= 1, `layout ${m}: ${part.id} centered`);
+        check(Math.abs(br.x + br.w - (base.x + base.w)) <= 1 && Math.abs(br.y + br.h - (base.y + base.h)) <= 1, `layout ${m}: ${part.id} aligned bottom right`);
+        const full = L.layout(m, W, H, 96, 14, { edits: L.setEdit(L.setEdit("{}", m, part.id, "ah", 2), m, part.id, "av", 2) })[part.key];
+        check(Math.abs(full.w - base.w) <= 1 && Math.abs(full.h - base.h) <= 1, `layout ${m}: ${part.id} at Scale 100 % still fills its space`);
+    }
+}
+// the Color setting: a part marked "from the cover" is reported as such, in every layout, and only the parts that offer it
+for (const m of [0, 1, 2, 3, 4, 6, 9, 10, 11]) {
+    check(typeof L.layout(m, W, H, 96, 14, {}).tint === "object", `layout ${m}: reports which parts are colored from the cover`);
+    for (const part of L.partsFor(m)) {
+        const o = L.layout(m, W, H, 96, 14, { edits: L.setEdit("{}", m, part.id, "cc", 1) });
+        check(!!o.tint[part.id] === !!part.tint, `layout ${m}: ${part.id} ${part.tint ? "can" : "cannot"} be colored from the cover`);
+        const same = L.layout(m, W, H, 96, 14, {}), cmp = ["art", "info", "controls", "progress", "lyrics", "clock", "tools", "nudge"];
+        check(cmp.every(k => JSON.stringify(o[k]) === JSON.stringify(same[k])), `layout ${m}: coloring ${part.id} moves nothing`);
+    }
+}
+// the title block places its own lines from Align, so Align shows even at Scale 100 %; and setting Align moves no rectangle
+{
+    for (const m of [2, 10]) {
+        const base = L.layout(m, W, H, 96, 14, {});
+        const o = L.layout(m, W, H, 96, 14, { edits: L.setEdit(L.setEdit("{}", m, "info", "ah", 2), m, "info", "av", 2) });
+        check(o.place.info && o.place.info.ah === 2 && o.place.info.av === 2, `layout ${m}: the title block is told where Align puts its lines`);
+        check(JSON.stringify(o.info) === JSON.stringify(base.info), `layout ${m}: Align on the title block moves nothing else`);
+        const left = L.layout(m, W, H, 96, 14, { edits: L.setEdit(L.setEdit("{}", m, "info", "ah", 0), m, "info", "av", 0) });
+        check(left.place.info && left.place.info.ah === 0, `layout ${m}: Left and Top are kept as a choice, not dropped as the default`);
+        check(!base.place.info, `layout ${m}: no Align set, no placement`);
+    }
+}
+// the seek bar keeps its own size inside its space, and Align moves it: with the space as big as the widget it goes to the corner asked for
+for (const m of [2, 3, 4, 6, 9, 10]) {
+    const base = L.layout(m, W, H, 96, 14, {}).progress;
+    const space = L.setEdit(L.setEdit("{}", m, "progress", "sw", 1), m, "progress", "sh", 1);
+    const at = (ah, av) => L.layout(m, W, H, 96, 14, { edits: L.setEdit(L.setEdit(space, m, "progress", "ah", ah), m, "progress", "av", av) }).progress;
+    const tl = at(0, 0), br = at(2, 2), mid = at(1, 1);
+    check(Math.abs(tl.w - base.w) <= 1 && Math.abs(tl.h - base.h) <= 1 && Math.abs(br.h - base.h) <= 1, `layout ${m}: the seek bar keeps its size in a space as big as the widget`);
+    check(tl.x === 0 && tl.y === 0, `layout ${m}: the seek bar goes top left`);
+    check(Math.abs(br.x + br.w - W) <= 1 && Math.abs(br.y + br.h - H) <= 1, `layout ${m}: the seek bar goes bottom right`);
+    check(Math.abs(mid.y + mid.h / 2 - H / 2) <= 1, `layout ${m}: the seek bar goes to the middle`);
+    check(tl.y !== br.y, `layout ${m}: Align moves the seek bar up and down`);
+}
+// the case from the Card page: the buttons' space is the whole widget (Width 100 %), however far X was set
+    {
+        const x = L.setEdit(L.setEdit(L.setEdit(L.setEdit("{}", 10, "controls", "fx", 1), 10, "controls", "sw", 1), 10, "controls", "sh", 1), 10, "controls", "fy", 0);
+        const c = L.layout(10, W, H, 96, 14, { edits: x }).controls;
+        check(c && c.w >= 100 && c.h >= 30, `the buttons are still there (not shrunk to nothing) with X 100 % and Width 100 %: ${c && Math.round(c.w)}x${c && Math.round(c.h)}`);
+    }
+    // the corner buttons side by side or stacked have the size of that arrangement, and a space bigger than them only places them
+    {
+        const on = L.setEdit("{}", 10, "tools", "show", true);
+        const row = L.layout(10, W, H, 96, 14, { edits: L.setEdit(on, 10, "tools", "orient", 1) }).tools;
+        const col = L.layout(10, W, H, 96, 14, { edits: L.setEdit(on, 10, "tools", "orient", 2) }).tools;
+        check(row && col && row.w > row.h && col.h > col.w, "corner buttons: side by side is wide, stacked is tall");
+    }
+}
+
+// The corner buttons and the sync row follow what the Card page's switch shows: on by default only where the layout has room for them at
+// its own natural size, whatever size the widget is. Turned on there, they show; turned off, they never do.
+for (const m of [2, 3, 4, 6, 9, 10, 11]) {
+    const n = L.naturalSize(m);
+    for (const id of ["tools", "nudge"]) {
+        const key = L.partsFor(m).find(p => p.id === id).key;
+        const switchOn = !!L.layout(m, n[0], n[1], 96, 14, {})[key];     // what the Card page shows without any edit
+        for (const [w, h] of [[n[0], n[1]], [1360, 150], [900, 300], [300, 120], [420, 160]]) {
+            const shown = !!L.layout(m, w, h, 96, 14, {})[key];
+            check(!shown || switchOn, `layout ${m}, ${w}x${h}: the ${id} are not shown while the Card page says Hidden`);
+            const off = L.layout(m, w, h, 96, 14, { edits: L.setEdit("{}", m, id, "show", false) })[key];
+            check(off === null, `layout ${m}, ${w}x${h}: the ${id} are hidden when turned off`);
+            const on = L.layout(m, w, h, 96, 14, { edits: L.setEdit("{}", m, id, "show", true) })[key];
+            check(on && on.w > 0 && on.x >= 0 && on.y >= 0 && on.x + on.w <= w + 1 && on.y + on.h <= h + 1, `layout ${m}, ${w}x${h}: the ${id} show inside the widget when turned on`);
+        }
+    }
 }
 
 if (failures) process.exit(1);

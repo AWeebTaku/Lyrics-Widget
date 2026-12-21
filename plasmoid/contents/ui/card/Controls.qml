@@ -20,8 +20,18 @@ Item {
     signal toggleShuffle()
     signal cycleLoop()
 
+    // the buttons shrink to fit the width they are given (five buttons with shuffle and repeat need more than a narrow box has)
+    // instead of spilling out of it
+    readonly property int count: 1 + (showSkip ? 2 : 0) + (showShuffleRepeat ? 2 : 0)
+    property real unit: 1                 // the Scale setting: the buttons are this much bigger than their usual 40 / 32 px (up to the box)
+    readonly property real bigSide: Math.min(height, 40 * unit)
+    readonly property real smallSide: Math.min(height, 32 * unit)
+    readonly property real gap: 8 * unit
+    readonly property real needed: bigSide + (count - 1) * (smallSide + gap)
+    readonly property real fit: width > 0 && needed > width ? width / needed : 1
+
     implicitHeight: 36
-    implicitWidth: row.implicitWidth
+    implicitWidth: 40 + (count - 1) * 40
 
     component Btn: Item {
         id: b
@@ -29,9 +39,9 @@ Item {
         property bool primary: false
         property bool active: false
         signal clicked()
-        readonly property int size: primary ? Math.min(root.height, 40) : Math.min(root.height, 32)
+        readonly property real size: (primary ? root.bigSide : root.smallSide) * root.fit
         // outer item is always the tallest button height so the Row centers smaller buttons on the play button
-        width: size; height: Math.min(root.height, 40)
+        width: size; height: root.bigSide * root.fit
         Rectangle {
             anchors.centerIn: parent
             width: b.size; height: b.size
@@ -53,14 +63,15 @@ Item {
             color: root.dockStyle === 5 && b.primary ? "#101010" : b.active ? root.accent : root.iconColor
             opacity: ma.containsMouse || b.active || b.primary ? 1 : 0.85
         }
-        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
+        // the clickable area is exactly the round button, not the taller box around it
+        MouseArea { id: ma; anchors.centerIn: parent; width: b.size; height: b.size; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
     }
 
     Row {
         id: row
         anchors.verticalCenter: parent.verticalCenter
         x: root.align === "left" ? 0 : root.align === "right" ? parent.width - width : (parent.width - width) / 2
-        spacing: 8
+        spacing: root.gap * root.fit
         Btn { visible: root.showShuffleRepeat; icon: "media-playlist-shuffle"; active: root.shuffle; onClicked: root.toggleShuffle() }
         Btn { visible: root.showSkip; icon: "media-skip-backward"; onClicked: root.previous() }
         Btn { primary: true; icon: root.playing ? "media-playback-pause" : "media-playback-start"; onClicked: root.toggle() }

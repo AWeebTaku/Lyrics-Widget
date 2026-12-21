@@ -36,9 +36,8 @@ Item {
     readonly property bool onlineOn: !!cfg.onlineInfo && cfg.trackDetails !== 0
     readonly property bool orbitShowsCover: !geo.orbit || cfg.orbitCenter <= 1
     readonly property bool orbitTitleInside: geo.orbit && (cfg.orbitCenter === 1 || cfg.orbitCenter === 2)
-    // one alignment setting: left, center or right, or "by the layout" (centered for stacked, orbit and poster)
-    readonly property int infoAlign: cfg.textAlign === 1 ? Text.AlignLeft : cfg.textAlign === 2 ? Text.AlignHCenter : cfg.textAlign === 3 ? Text.AlignRight
-                                     : mode === 6 || mode === 7 || mode === 8 ? Text.AlignHCenter : Text.AlignLeft
+    // the title block: aligned by its Align setting (Card, Parts), else as the layout has it (centered for stacked, orbit and poster)
+    readonly property int infoAlign: mode === 6 || mode === 7 || mode === 8 ? Text.AlignHCenter : Text.AlignLeft
     // what the widget around the card needs to know
     readonly property var lyricsRect: geo.lyrics
     readonly property var toolsRect: geo.tools          // the hover buttons (other lyrics, library) and the sync row: placed by the layout
@@ -135,7 +134,7 @@ Item {
             source: root.artSource
             shape: root.cfg.artShape
             borderWidth: root.cfg.artBorder
-            borderColor: root.dimColor
+            borderColor: root.geo.tint.art ? root.accent : root.dimColor
             glow: root.cfg.artGlow
             tilt: root.cfg.artTilt
             reflect: root.cfg.artReflect
@@ -187,7 +186,8 @@ Item {
         titleSize: root.geo.infoSize > 0 ? root.geo.infoSize : root.cfg.titleSize
         opacity: root.geo.opacity.info ?? 1
         maxHeadlineLines: root.mode === 8 ? root.cfg.posterLines : 2
-        align: root.infoAlign
+        align: root.geo.place.info ? [Text.AlignLeft, Text.AlignHCenter, Text.AlignRight][root.geo.place.info.ah] : root.infoAlign
+        vAlign: root.geo.place.info ? root.geo.place.info.av : 0
         visible: root.geo.info !== null && !root.orbitTitleInside
         textColor: root.textColor; titleColor: root.titleColor; dimColor: root.dimColor
         fontFamily: root.fontFamily
@@ -230,7 +230,8 @@ Item {
     DetailsPanel {
         visible: root.cfg.trackDetails === 2 && root.detailsOpen && root.geo.info !== null
         x: root.geo.info ? Math.max(4, Math.min(root.width - width - 4, root.geo.info.x)) : 0
-        y: root.geo.info ? root.geo.info.y + root.geo.info.h + 4 : 0
+        // under the text; above it when there is no room below, and always inside the widget
+        y: root.geo.info ? Math.max(4, Math.min(root.height - height - 4, root.geo.info.y + root.geo.info.h + 4 + height > root.height - 4 ? root.geo.info.y - height - 4 : root.geo.info.y + root.geo.info.h + 4)) : 0
         width: Math.min(root.width - 8, 340)
         title: root.player.title; artist: root.player.artist; album: root.player.album
         lengthSec: root.player.lengthSec; positionSec: root.position
@@ -256,6 +257,7 @@ Item {
             anchors.fill: parent
             visible: !dock.custom
             dockStyle: Math.min(root.cfg.dockStyle, 5)
+            unit: root.geo.scale.controls ?? 1
             align: root.geo.controlsAlign
             playing: root.player.playing
             showSkip: root.cfg.showSkip
@@ -342,7 +344,7 @@ Item {
         height: root.geo.clock ? root.geo.clock.h : 0
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        color: root.textColor; opacity: 0.85 * (root.geo.opacity.clock ?? 1)
+        color: root.geo.tint.clock ? Qt.lighter(root.accent, 1.25) : root.textColor; opacity: 0.85 * (root.geo.opacity.clock ?? 1)
         font.pixelSize: Math.max(18, height * 0.9)
         font.family: root.fontFamily
         text: Qt.formatTime(new Date(), "HH:mm")

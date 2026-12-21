@@ -46,9 +46,10 @@ inline QString cleanTitle(QString t)
     static const QRegularExpression bracket(
         QStringLiteral(R"re(\s*[\(\[\{（【][^\)\]\}）】]*\b(official|video|audio|lyrics?|mv|m/v|hd|hq|4k|remaster(?:ed)?|visuali[sz]er|live|sub|eng|romaji|color coded|feat|ft|featuring|clip|version|ver)\b[^\)\]\}）】]*[\)\]\}）】])re"),
         QRegularExpression::CaseInsensitiveOption);
-    // "Song - Remastered 2011", "Song - Radio Edit"
+    // "Song - Remastered 2011", "Song - Radio Edit", "Song - 2011 Version". The "version" has to come within two words of the
+    // dash: in "Artist - Song Name NEW VERSION" the dash separates the artist, and the song must not be cut off with it.
     static const QRegularExpression dashTail(
-        QStringLiteral(R"(\s+-\s+(remaster(ed)?|live|radio edit|single version|album version|.*\bversion)\b.*$)"),
+        QStringLiteral(R"(\s+-\s+(remaster(ed)?|live|radio edit|single version|album version|(?:\S+\s+){0,2}version)\b.*$)"),
         QRegularExpression::CaseInsensitiveOption);
     static const QRegularExpression ft(QStringLiteral(R"(\s+(ft|feat)\.?\s+.*$)"),
                                        QRegularExpression::CaseInsensitiveOption);

@@ -45,7 +45,7 @@ const keys = {
     customAccent: color("#a855f7"), layoutEdits: json("{}"), compositorGlass: bool(false),
     artFormat: num(0, 0, 1), artFit: num(0, 0, 1), artFocusH: num(1, 0, 2), artFocusV: num(1, 0, 2),
     controlsColorSource: num(1, 0, 3), customControlColor: color("#ffffff"), progressColorSource: num(0, 0, 3), customProgressColor: color("#3daee9"),
-    titleColorSource: num(1, 0, 3), customTitleColor: color("#ffffff"), titleSize: num(15, 9, 48), textAlign: num(0, 0, 3), trackDetails: num(0, 0, 3),
+    titleColorSource: num(1, 0, 3), customTitleColor: color("#ffffff"), titleSize: num(15, 9, 48), trackDetails: num(0, 0, 3),
     posterLines: num(2, 1, 3), posterVizBehind: bool(true), posterVizOpacity: num(60, 5, 100), posterClock: bool(true),
     orbitCenter: num(0, 0, 3), orbitRotate: bool(true), orbitCoverPulse: bool(true), orbitGlowRing: bool(false)
 }

@@ -20,6 +20,8 @@ KCM.SimpleKCM {
     property bool cfg_showCardDefault
     property int cfg_cardSurface
     property int cfg_cardSurfaceDefault
+    property int cfg_panelColorSource
+    property int cfg_panelColorSourceDefault
     property string cfg_panelColor
     property string cfg_panelColorDefault
     property int cfg_surfaceBlur

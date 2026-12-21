@@ -30,5 +30,6 @@ cmake -B build -S . -G Ninja -DBUILD_TESTS=ON && cmake --build build && ctest --
 
 ## Pull requests
 
-Keep a change to one subject, run the tests above, and say how you looked at it if it changes what the widget draws. The
+Keep a change to one subject, run the tests above (the JS tests also run on every pull request, in GitHub Actions; a release is
+made by pushing a `vX.Y.Z` tag, see `.github/workflows/release.yml`), and say how you looked at it if it changes what the widget draws. The
 template asks for exactly that. By contributing you agree your work is licensed under GPL-3.0, like the rest of the project.

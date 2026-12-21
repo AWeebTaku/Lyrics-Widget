@@ -109,6 +109,13 @@ int main()
         CHECK(has(c, "Mika Singh", "Subha Hone Na De"));
     }
     CHECK(cleanTitle("Love Song") == "Love Song"); // only "Full/Video/Lyrical Song" is a label
+    {   // "Artist - Song ... VERSION": the dash is the artist's separator, so the "version" at the end must not cut the song off
+        CHECK(cleanTitle("Radiohead - Let Down + Choir (Complete) NEW VERSION") == "Radiohead - Let Down + Choir (Complete) NEW VERSION");
+        CHECK(cleanTitle("Creep - 2011 Version") == "Creep");           // a short qualifier after the dash still goes
+        CHECK(cleanTitle("Hey Jude - Remastered 2015") == "Hey Jude");
+        const auto c = candidates(track("Radiohead - Let Down + Choir (Complete) NEW VERSION", "Danny Kuroki"));
+        CHECK(has(c, "Radiohead", "Let Down + Choir (Complete) NEW VERSION", 2));
+    }
     {   // another artist's song of the same name must not pass for an album track's
         Track t = track("Can't Get You off My Mind", "K E T N E L", "Can't Get You off My Mind", 168);
         CHECK(!titleOnly(candidates(t)));
@@ -205,7 +212,7 @@ int main()
         // the colors of a picture: a plain red cover gives red, and a cover with no hue gives its greys
         QImage red(32, 32, QImage::Format_RGB32); red.fill(QColor(210, 30, 40));
         const auto pr = Palette::of(red);
-        CHECK(!pr.isEmpty() && pr.first().hue() < 20 || pr.first().hue() > 340);
+        CHECK(!pr.isEmpty() && (pr.first().hue() < 20 || pr.first().hue() > 340));
         QImage grey(32, 32, QImage::Format_RGB32); grey.fill(QColor(128, 128, 128));
         CHECK(!Palette::of(grey).isEmpty());
     }

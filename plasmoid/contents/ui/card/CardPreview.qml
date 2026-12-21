@@ -1,6 +1,7 @@
 import QtQuick
 import "layouts.js" as Layouts
 import "../viz"
+import "colors.js" as CardColors
 
 // A live preview of the card in the settings: a sample song, the chosen layout, surface, cover, text, buttons and seek bar,
 // with a made-up visualizer behind. `s` holds the settings in force (the saved ones with the page's unsaved changes on
@@ -20,6 +21,7 @@ Item {
     property var live: null
     readonly property bool useLive: listening && !!live && live.hasPlayer
     readonly property var player: useLive ? live : sample
+    readonly property color panelTint: CardColors.resolve("panel", root.s.panelColorSource ?? 0, root.s.panelColor ?? "#a0101018", root.coverCols[0])
     readonly property var coverCols: useLive && live.palette.length > 0 ? live.palette : ["#ff7a59", "#7a3fb0"]
     readonly property string lyricLine: useLive && live.lines.length > 0 ? (live.lines[Math.max(0, live.currentIndex)] ?? "") : "A line of the lyrics"
     readonly property int mode: forceCard ? (s.layoutMode ?? 2) : Layouts.effectiveMode(s)
@@ -82,7 +84,7 @@ Item {
             source: root.player.artUrl
             coverColors: root.coverCols
             accent: root.accent
-            tint: root.s.panelColor ?? "#a0101018"
+            tint: root.panelTint
             blur: root.s.surfaceBlur ?? 40; dim: root.s.surfaceDim ?? 35; radius: root.s.panelRadius ?? 0
             grain: root.s.surfaceGrain ?? 0; shadow: root.s.surfaceShadow ?? false; edge: root.s.surfaceEdge ?? true
         }
@@ -95,7 +97,7 @@ Item {
             source: root.player.artUrl
             coverColors: root.coverCols
             accent: root.accent
-            tint: root.s.panelColor ?? "#a0101018"
+            tint: root.g.tint.surface ? CardColors.fromCover("panel", root.coverCols[0]) : root.panelTint
             blur: root.s.surfaceBlur ?? 40; dim: root.s.surfaceDim ?? 35; radius: root.s.cardPanelRadius ?? 0
             grain: root.s.surfaceGrain ?? 0; shadow: root.s.surfaceShadow ?? false; edge: root.s.surfaceEdge ?? true
         }

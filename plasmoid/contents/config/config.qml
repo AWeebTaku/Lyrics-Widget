@@ -40,6 +40,11 @@ ConfigModel {
         source: "configAccounts.qml"
     }
     ConfigCategory {
+        name: i18n("About")
+        icon: "help-about"
+        source: "configAbout.qml"
+    }
+    ConfigCategory {
         name: i18n("Lyrics library")
         icon: "document-edit"
         source: "configLibrary.qml"

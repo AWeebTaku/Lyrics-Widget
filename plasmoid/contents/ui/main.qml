@@ -161,7 +161,13 @@ PlasmoidItem {
     }
     // "Switch the lyric text to dark on a light background": when the color behind the text (the card color or the
     // panel) is a light, mostly opaque one, the text colors become dark
-    readonly property var backdrop: Layouts.luminance(cfg.cardSurface === 1 || cfg.cardSurface === 6 ? cfg.panelColor : "")
+    // the colors that can come from the cover (Settings: Color from): the cover's main color, else the lyric color
+    readonly property color coverColor: lyrics.palette.length > 0 ? lift(lyrics.palette[0]) : cfg.textColor
+    readonly property color panelColor: CardColors.resolve("panel", cfg.panelColorSource, cfg.panelColor, coverColor)
+    readonly property color shadowEff: CardColors.resolve("shadow", cfg.shadowColorSource, cfg.shadowColor, coverColor)
+    readonly property color outlineEff: CardColors.resolve("outline", cfg.outlineColorSource, cfg.outlineColor, coverColor)
+    readonly property color highlightEff: CardColors.resolve("highlight", cfg.highlightColorSource, cfg.highlightColor, coverColor)
+    readonly property var backdrop: Layouts.luminance(cfg.cardSurface === 1 || cfg.cardSurface === 6 ? panelColor : "")
     readonly property bool lightBackdrop: cfg.autoContrast && backdrop !== null && backdrop.alpha > 0.45 && backdrop.lum > 0.4
     readonly property color fg: lightBackdrop ? "#15171c" : cfg.textColor
     readonly property color fgDim: lightBackdrop ? "#8015171c" : cfg.dimColor
@@ -302,7 +308,7 @@ PlasmoidItem {
             source: lyrics.artUrl
             coverColors: lyrics.palette
             accent: root.cardAccent
-            tint: root.cfg.panelColor
+            tint: root.panelColor
             blur: root.cfg.surfaceBlur
             dim: root.cfg.surfaceDim
             radius: root.cfg.panelRadius
@@ -325,7 +331,7 @@ PlasmoidItem {
             source: lyrics.artUrl
             coverColors: lyrics.palette
             accent: root.cardAccent
-            tint: root.cfg.panelColor
+            tint: card.geo.tint.surface ? CardColors.fromCover("panel", root.coverColor) : root.panelColor      // the Color setting: from the cover
             blur: root.cfg.surfaceBlur
             dim: root.cfg.surfaceDim
             radius: root.cfg.cardPanelRadius
@@ -461,6 +467,7 @@ PlasmoidItem {
             gapMs: lyrics.lineGapMs
             animate: root.cfg.animateLines && !view.calm
             curColor: root.curColor
+            highlightColor: root.highlightEff; shadowColor: root.shadowEff; outlineColor: root.outlineEff
             curColors: root.multiColor ? lyrics.palette.slice(0, 4).map(c => root.lift(c)) : []
             curFlow: root.cfg.lyricColorFlow
             sideColor: root.sideColor
@@ -536,8 +543,8 @@ PlasmoidItem {
             // the user's choice (Card, Corner buttons, Buttons), else by the box's shape
             readonly property bool sideBySide: card.toolsOrient === 1 ? true : card.toolsOrient === 2 ? false : width >= height
             readonly property real gap: 4
-            // as big as the box allows, but never tiny or huge
-            readonly property real side: Math.max(20, Math.min(40, sideBySide ? Math.min((width - gap) / 2, height) : Math.min(width, (height - gap) / 2)))
+            // as big as the box allows: the box has the arrangement's size times the Scale setting
+            readonly property real side: Math.max(8, sideBySide ? Math.min((width - gap) / 2, height) : Math.min(width, (height - gap) / 2))
             Grid {
                 anchors.centerIn: parent
                 columns: toolsBox.sideBySide ? 2 : 1
@@ -550,7 +557,12 @@ PlasmoidItem {
                     Item {
                         required property var modelData
                         width: toolsBox.side; height: toolsBox.side
-                        Rectangle { anchors.fill: parent; radius: width / 2; color: ma.containsMouse ? "#f0303030" : "#c0202020"; border.width: 1; border.color: "#40ffffff" }
+                        Rectangle {
+                            anchors.fill: parent; radius: width / 2
+                            readonly property bool fromCover: card.geo.tint.tools === true
+                            color: fromCover ? Qt.alpha(Qt.darker(root.cardAccent, ma.containsMouse ? 1.6 : 2.2), 0.92) : ma.containsMouse ? "#f0303030" : "#c0202020"
+                            border.width: 1; border.color: fromCover ? Qt.alpha(Qt.lighter(root.cardAccent, 1.3), 0.7) : "#40ffffff"
+                        }
                         Kirigami.Icon {
                             anchors.centerIn: parent
                             width: Math.round(parent.width * 0.62); height: width
@@ -594,7 +606,7 @@ PlasmoidItem {
                 transformOrigin: Item.Center
                 scale: Math.max(0.3, Math.min(4, nudgeBox.width / width, nudgeBox.height / height))
                 // on a card the row sits over the lyrics' edge: a soft backing keeps it readable
-                Rectangle { visible: view.cardOn; anchors.fill: parent; radius: height / 2; color: "#80000000" }
+                Rectangle { visible: view.cardOn; anchors.fill: parent; radius: height / 2; color: card.geo.tint.nudge ? Qt.alpha(Qt.darker(root.cardAccent, 2.6), 0.8) : "#80000000" }
                 Row {
                     id: nudgeRow
                     anchors.centerIn: parent
@@ -608,7 +620,7 @@ PlasmoidItem {
                         Text {
                             required property var modelData
                             text: modelData.ms === 0 ? "sync " + (lyrics.trackOffsetMs / 1000).toFixed(1) + "s ⟲" : modelData.label
-                            color: root.sideColor
+                            color: card.geo.tint.nudge ? Qt.lighter(root.cardAccent, 1.5) : root.sideColor
                             font.pixelSize: 13
                             MouseArea {
                                 anchors { fill: parent; margins: -6 }

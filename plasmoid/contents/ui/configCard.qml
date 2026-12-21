@@ -94,8 +94,6 @@ KCM.SimpleKCM {
     property string cfg_customTitleColorDefault
     property int cfg_titleSize
     property int cfg_titleSizeDefault
-    property int cfg_textAlign
-    property int cfg_textAlignDefault
     property bool cfg_trackShowAlbum
     property bool cfg_trackShowAlbumDefault
     property bool cfg_showSource

@@ -43,7 +43,8 @@ const weightValues = [300, 400, 500, 600, 700, 900]
 // background as one of its parts.
 const surfaceRows = [
         { key: "cardSurface", type: "combo", label: "Background", options: ["None", "Color", "Art backdrop", "Glass", "Liquid glass", "Atmosphere", "Solid"] },
-        { key: "panelColor", type: "color", alpha: true, label: "Color", when: { key: "cardSurface", in: [1, 6] } },
+        { key: "panelColorSource", type: "combo", label: "Color from", options: ["From the cover", "My color"], values: [1, 0], when: { key: "cardSurface", in: [1, 6] } },
+        { key: "panelColor", type: "color", alpha: true, label: "My color", when: [{ key: "cardSurface", in: [1, 6] }, { key: "panelColorSource", in: [0] }] },
         { key: "surfaceBlur", type: "int", label: "Blur", min: 0, max: 100, when: { key: "cardSurface", in: [2, 3] } },
         { key: "surfaceDim", type: "int", label: "Darken", min: 0, max: 100, when: { key: "cardSurface", in: [2, 3, 4] } },
         { key: "panelRadius", type: "int", label: "Corner radius", unit: { suffix: " px" }, min: 0, max: 200, off: "Square", when: { key: "cardSurface", in: [1, 2, 3, 4, 5, 6] } },
@@ -114,14 +115,17 @@ const lyrics = [
     ] },
     { id: "effects", title: "Effects", desc: "Shadow, outline, bar.", rows: [
         { key: "shadowOn", type: "bool", label: "Shadow" },
-        { key: "shadowColor", type: "color", alpha: true, label: "Shadow color", when: { key: "shadowOn", in: [true] } },
+        { key: "shadowColorSource", type: "combo", label: "Shadow color from", options: ["From the cover", "My color"], values: [1, 0], when: { key: "shadowOn", in: [true] } },
+        { key: "shadowColor", type: "color", alpha: true, label: "My shadow color", when: [{ key: "shadowOn", in: [true] }, { key: "shadowColorSource", in: [0] }] },
         { type: "pair", keys: ["shadowX", "shadowY"], names: ["X", "Y"], label: "Shadow offset", unit: { suffix: " px" }, min: -30, max: 30, when: { key: "shadowOn", in: [true] } },
         { key: "shadowBlur", type: "int", label: "Shadow blur", min: 0, max: 30, when: { key: "shadowOn", in: [true] } },
         { key: "outlineOn", type: "bool", label: "Outline" },
-        { key: "outlineColor", type: "color", label: "Outline color", when: { key: "outlineOn", in: [true] } },
+        { key: "outlineColorSource", type: "combo", label: "Outline color from", options: ["From the cover", "My color"], values: [1, 0], when: { key: "outlineOn", in: [true] } },
+        { key: "outlineColor", type: "color", label: "My outline color", when: [{ key: "outlineOn", in: [true] }, { key: "outlineColorSource", in: [0] }] },
         { key: "outlineWidth", type: "int", label: "Outline width", unit: { suffix: " px" }, min: 1, max: 6, when: { key: "outlineOn", in: [true] } },
         { key: "highlightOn", type: "bool", label: "Highlight bar behind the current line" },
-        { key: "highlightColor", type: "color", alpha: true, label: "Highlight color", when: { key: "highlightOn", in: [true] } },
+        { key: "highlightColorSource", type: "combo", label: "Highlight color from", options: ["From the cover", "My color"], values: [1, 0], when: { key: "highlightOn", in: [true] } },
+        { key: "highlightColor", type: "color", alpha: true, label: "My highlight color", when: [{ key: "highlightOn", in: [true] }, { key: "highlightColorSource", in: [0] }] },
         { type: "pair", keys: ["highlightPadX", "highlightPadY"], names: ["Horizontal", "Vertical"], label: "Highlight padding", unit: { suffix: " px" }, min: 0, max: 100, when: { key: "highlightOn", in: [true] } },
         { key: "highlightRadius", type: "int", label: "Highlight corners", unit: { suffix: " px" }, min: 0, max: 100, when: { key: "highlightOn", in: [true] } }
     ] },
@@ -132,8 +136,8 @@ const lyrics = [
         { key: "hoverButtons", type: "bool", label: "Corner buttons on hover", hint: "Other lyrics, and the library." }
     ] },
     { id: "position", title: "Position", desc: "Where the lines sit.", rows: [
-        { type: "managed", managed: "lyrics", text: "Placed by the card. Only Place applies." },
-        { type: "align", keys: ["lyricsHAlign", "lyricsVAlign"], label: "Place" },
+        { type: "managed", managed: "lyrics", text: "Placed by the card. Set it in Card." },
+        { type: "align", keys: ["lyricsHAlign", "lyricsVAlign"], label: "Align", hideWhen: "card" },
         { type: "pair", keys: ["lyricsOffsetX", "lyricsOffsetY"], names: ["X", "Y"], label: "Move", unit: { suffix: " px" }, min: -4000, max: 4000, step: 5, hideWhen: "lyrics" }
     ] }
 ]
@@ -149,7 +153,7 @@ const looks = [
     ] }
 ]
 const visualizer = [
-    { id: "style", title: "Style", desc: "What is drawn.", rows: [
+    { id: "style", tab: "look", title: "Style", desc: "What is drawn.", rows: [
         { key: "visualizerStyle", type: "combo", label: "Style", options: styles, values: styleValues },
         { key: "waveMode", type: "combo", label: "Shape", options: ["Curve", "Square", "Triangle"], when: { key: "visualizerStyle", in: [1] } },
         { key: "fillWave", type: "bool", label: "Fill the wave", when: { key: "visualizerStyle", in: [1] } },
@@ -168,12 +172,12 @@ const visualizer = [
         { key: "allowCustomQml", type: "bool", label: "Allow my own QML visualizers", hint: "Runs your file with no sandbox." },
         { key: "customQmlFile", type: "file", folder: "visualizers", label: "Custom visualizer file", when: { key: "allowCustomQml", in: [true] } }
     ] },
-    { id: "circle", title: "Circle", desc: "Bend into a ring.", rows: [
+    { id: "circle", tab: "look", title: "Circle", desc: "Bend into a ring.", rows: [
         { key: "circleMode", type: "bool", label: "Circle mode" },
         { key: "circleModeSize", type: "real", label: "Circle size", min: 0, max: 99, scale: 100, when: { key: "circleMode", in: [true] } },
         { key: "circleModeFill", type: "bool", label: "Fill the circle", when: { key: "circleMode", in: [true] } }
     ] },
-    { id: "colors", title: "Colors", desc: "How it is colored.", rows: [
+    { id: "colors", tab: "look", title: "Colors", desc: "How it is colored.", rows: [
         { key: "vizColorMode", type: "combo", label: "Color mode", options: ["The colors set below", "A palette", "Rainbow", "Rainbow pushed by the treble", "Colors from the album cover"],
           hint: "Replaces the colors below." },
         { key: "vizPalette", type: "palette", label: "Palette", when: { key: "vizColorMode", in: [1] } },
@@ -188,7 +192,7 @@ const visualizer = [
         { key: "vizGlow", type: "int", label: "Glow", min: 0, max: 100, off: "Off" },
         { key: "vizGlowColorMode", type: "combo", label: "Glow color", options: ["Same as the bars", "The first bar color", "White"], when: { key: "vizGlow", in: "positive" } }
     ] },
-    { id: "reaction", title: "Reaction to the music", desc: "How it follows the music.", rows: [
+    { id: "reaction", tab: "react", title: "Reaction to the music", desc: "How it follows the music.", rows: [
         { key: "vizSmoothing", type: "int", label: "Smoothing", min: 0, max: 100, off: "Off" },
         { key: "vizReleaseMs", type: "int", label: "Fall back after silence", unit: { suffix: " ms" }, min: 50, max: 3000, step: 50 },
         { key: "vizPeakFall", type: "int", label: "Peak caps fall speed", min: 0, max: 100 },
@@ -198,11 +202,11 @@ const visualizer = [
         { key: "vizSpacing", type: "combo", label: "Frequency axis", options: ["As cava (logarithmic)", "Mel", "Linear"] },
         { key: "fadeVizWhenPaused", type: "bool", label: "Fade while paused" }
     ] },
-    { id: "position", title: "Position", desc: "Where it sits.", rows: [
+    { id: "position", tab: "react", title: "Position", desc: "Where it sits.", rows: [
         { type: "managed", managed: "viz", text: "Placed by the card. Set it in Card." },
         { type: "managed", managed: "vizfill", text: "Fills the widget while lyrics are off." },
         { type: "pair", keys: ["vizWidthPct", "vizHeightPct"], names: ["Width", "Height"], label: "Size", unit: { suffix: " %" }, min: 0, max: 100, hideWhen: ["viz", "vizfill"] },
-        { type: "align", keys: ["vizHAlign", "vizVAlign"], label: "Place", hideWhen: ["viz", "vizfill"] },
+        { type: "align", keys: ["vizHAlign", "vizVAlign"], label: "Align", hideWhen: ["card", "viz", "vizfill"] },
         { type: "pair", keys: ["vizOffsetX", "vizOffsetY"], names: ["X", "Y"], label: "Move", unit: { suffix: " px" }, min: -4000, max: 4000, step: 5, hideWhen: ["viz", "vizfill"] }
     ] }
 ]
@@ -247,26 +251,28 @@ const audio = [
 
 // ---- Card
 const cardSections = [
-    { id: "layout", title: "Layout", desc: "How the card is arranged.", open: true, rows: [
+    { id: "layout", tab: "layout", title: "Layout", desc: "How the card is arranged.", open: true, rows: [
         { key: "layoutMode", type: "combo", label: "Layout", options: ["Classic", "Mirrored", "Inline", "Hero wave", "Stacked", "Orbit", "Poster", "Slim strip", "Compact (no art)", "Icon (cover in a progress ring)"], values: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], hint: "The card is turned on in General." },
         { type: "info", text: "Turn the visualizer on in General.", when: { key: "layoutMode", in: [5, 7, 8] } },
         { key: "cardAccentSource", type: "combo", label: "Accent color", options: ["Same as the lyrics", "The Plasma accent", "A color of my own"] },
         { key: "customAccent", type: "color", label: "My accent", when: { key: "cardAccentSource", in: [2] } },
         { type: "layouttools", label: "Changes to this layout" }
     ] },
-    { id: "surface", title: "Card panel", desc: "Extra panel behind the card.", rows: [
-        { type: "part", part: "surface", label: "Card panel: show, place and size" },
+    { id: "surface", tab: "layout", title: "Card panel", desc: "Extra panel behind the card.", rows: [
+        { type: "part", part: "surface", label: "Card panel" },
+        { type: "combo", other: true, key: "panelColorSource", label: "Color from", options: ["From the cover", "My color"], values: [1, 0] },
+        { type: "color", other: true, key: "panelColor", alpha: true, label: "My color", when: { key: "panelColorSource", in: [0] } },
         { key: "cardPanelRadius", type: "int", label: "Corner radius", unit: { suffix: " px" }, min: 0, max: 200, off: "Square" },
         { type: "info", text: "Apart from the background in General. Off until turned on." }
     ] },
-    { id: "cover", title: "Cover", desc: "The album picture.", rows: [
-        { type: "part", part: "art", label: "Cover: show, place and size" },
-        { type: "part", part: "ring", label: "Progress ring: show" },
+    { id: "cover", tab: "parts", title: "Cover", desc: "The album picture.", rows: [
+        { type: "part", part: "art", label: "Cover" },
+        { type: "part", part: "ring", label: "Progress ring" },
         { key: "artShape", type: "combo", label: "Shape", options: ["Sharp", "Rounded", "Squircle", "Circle", "Vinyl record", "CD"] },
         { key: "artFormat", type: "combo", label: "Format", options: ["Square", "Wide (4:3)"], when: { key: "artShape", in: [0, 1, 2] } },
         { key: "artSize", type: "int", label: "Size", unit: { suffix: " px" }, min: 32, max: 400 },
         { key: "artFit", type: "combo", label: "Picture in the shape", options: ["Fill the shape (crop the picture)", "The whole picture (empty bars)"] },
-        { type: "align", keys: ["artFocusH", "artFocusV"], label: "Part of the picture to keep", when: { key: "artFit", in: [0] } },
+        { type: "align", keys: ["artFocusH", "artFocusV"], label: "Keep this part of the picture", when: { key: "artFit", in: [0] } },
         { key: "artBorder", type: "int", label: "Border", unit: { suffix: " px" }, min: 0, max: 8, off: "None" },
         { key: "artGlow", type: "int", label: "Glow", min: 0, max: 100, off: "Off" },
         { key: "artTilt", type: "bool", label: "Tilt it" },
@@ -278,18 +284,20 @@ const cardSections = [
         { key: "artFallback", type: "combo", label: "With no picture", options: ["A music note", "The first letter of the title", "Color only"] },
         { key: "artClick", type: "combo", label: "Click on the cover", options: ["Nothing", "Play / pause", "Show the details"] }
     ] },
-    { id: "buttons", title: "Buttons", desc: "Previous, play, next.", rows: [
-        { type: "part", part: "controls", label: "Buttons: show, place and size" },
+    { id: "buttons", tab: "parts", title: "Buttons", desc: "Play buttons, corner buttons, sync.", rows: [
+        { type: "part", part: "controls", label: "Buttons" },
         { key: "controlsShow", type: "combo", label: "Show", options: ["Never", "When the pointer is over the card", "Always"] },
         { key: "dockStyle", type: "combo", label: "Look", options: ["Glass", "Soft", "Outline", "Tinted", "Bare", "Accent play button", "My own QML file"], when: { key: "controlsShow", in: [1, 2] } },
         { key: "customButtonsFile", type: "file", folder: "buttons", label: "Buttons file", when: { key: "dockStyle", in: [6] } },
         { key: "controlsColorSource", type: "combo", label: "Color", options: ["The card's accent", "The text color", "The Plasma accent", "A color of my own"], when: { key: "controlsShow", in: [1, 2] } },
         { key: "customControlColor", type: "color", label: "My button color", when: { key: "controlsColorSource", in: [3] } },
         { key: "showSkip", type: "bool", label: "Previous and next", when: { key: "controlsShow", in: [1, 2] } },
-        { key: "showShuffleRepeat", type: "bool", label: "Shuffle and repeat", when: { key: "controlsShow", in: [1, 2] } }
+        { key: "showShuffleRepeat", type: "bool", label: "Shuffle and repeat", when: { key: "controlsShow", in: [1, 2] } },
+        { type: "part", part: "tools", label: "Corner buttons" },
+        { type: "part", part: "nudge", label: "Sync row" }
     ] },
-    { id: "seek", title: "Seek bar", desc: "Song progress.", rows: [
-        { type: "part", part: "progress", label: "Seek bar: show, place and size" },
+    { id: "seek", tab: "parts", title: "Seek bar", desc: "Song progress.", rows: [
+        { type: "part", part: "progress", label: "Seek bar" },
         { key: "progressStyle", type: "combo", label: "Style", options: ["None", "Sleek", "Minimal", "Glow pulse", "Pill", "Waveform", "Squiggle", "Segmented", "Dotted", "Capsule", "Time only", "Ring round the cover", "My own QML file"] },
         { key: "customProgressFile", type: "file", folder: "progress", label: "Seek bar file", when: { key: "progressStyle", in: [12] } },
         { key: "progressColorSource", type: "combo", label: "Color", options: ["The card's accent", "The text color", "The Plasma accent", "A color of my own"] },
@@ -301,13 +309,12 @@ const cardSections = [
         { key: "wheelSeekSec", type: "int", label: "Mouse wheel on the bar", unit: { suffix: " s" }, min: 0, max: 60, off: "Off" },
         { key: "doubleClickSkip", type: "bool", label: "Double click skips 10 s" }
     ] },
-    { id: "text", title: "Title and details", desc: "Name and details.", rows: [
-        { type: "part", part: "info", label: "Title and artist: show, place and size" },
+    { id: "text", tab: "parts", title: "Title and details", desc: "Name and details.", rows: [
+        { type: "part", part: "info", label: "Title and artist" },
         { key: "trackTextStyle", type: "combo", label: "Look", options: ["Plain", "Shadow", "Frosted plate"] },
         { key: "titleColorSource", type: "combo", label: "Title color", options: ["The card's accent", "The text color", "The Plasma accent", "A color of my own"] },
         { key: "customTitleColor", type: "color", label: "My title color", when: { key: "titleColorSource", in: [3] } },
         { key: "titleSize", type: "int", label: "Title size", unit: { suffix: " px" }, min: 9, max: 48 },
-        { key: "textAlign", type: "combo", label: "Alignment", options: ["By the layout", "Left", "Center", "Right"] },
         { key: "trackShowAlbum", type: "bool", label: "Show the album" },
         { key: "showSource", type: "bool", label: "Show which player it is" },
         { key: "showPlayerSwitch", type: "bool", label: "Player switch button" },
@@ -320,32 +327,28 @@ const cardSections = [
         { key: "detailTags", type: "bool", label: "Show: Tags", when: { key: "onlineInfo", in: "positive" } },
         { key: "detailAbout", type: "bool", label: "Show: Text about the artist", when: { key: "onlineInfo", in: "positive" } }
     ] },
-    { id: "poster", title: "Poster arrangement", desc: "Poster layout only.", rows: [
-        { type: "part", part: "clock", label: "Clock: show, place and size" },
+    { id: "poster", tab: "layout", title: "Poster arrangement", desc: "Poster layout only.", rows: [
+        { type: "part", part: "clock", label: "Clock" },
         { key: "posterLines", type: "int", label: "Title lines", min: 1, max: 3, when: { key: "layoutMode", in: [8] } },
         { key: "posterVizBehind", type: "bool", label: "Music behind the title", when: { key: "layoutMode", in: [8] } },
         { key: "posterVizOpacity", type: "int", label: "Music strength", unit: { suffix: " %" }, min: 5, max: 100, when: { key: "layoutMode", in: [8] } },
         { key: "posterClock", type: "bool", label: "Show the time of day", when: { key: "layoutMode", in: [8] } }
     ] },
-    { id: "orbit", title: "Orbit arrangement", desc: "Orbit layout only.", rows: [
+    { id: "orbit", tab: "layout", title: "Orbit arrangement", desc: "Orbit layout only.", rows: [
         { key: "orbitCenter", type: "combo", label: "In the middle", options: ["The cover", "The cover and the title", "The title", "Nothing"], when: { key: "layoutMode", in: [7] } },
         { key: "orbitRotate", type: "bool", label: "The ring turns slowly", when: { key: "layoutMode", in: [7] } },
         { key: "orbitCoverPulse", type: "bool", label: "The cover breathes with the bass", when: { key: "layoutMode", in: [7] } },
         { key: "orbitGlowRing", type: "bool", label: "A glowing ring", when: { key: "layoutMode", in: [7] } }
     ] },
-    { id: "inside", title: "Lyrics and visualizer", desc: "Where they sit in the card.", rows: [
-        { type: "part", part: "lyrics", label: "Lyrics: show, place and size" },
-        { type: "part", part: "viz", label: "Visualizer: show, place and size" }
+    { id: "inside", tab: "layout", title: "Lyrics and visualizer", desc: "Where they sit in the card.", rows: [
+        { type: "part", part: "lyrics", label: "Lyrics" },
+        { type: "part", part: "viz", label: "Visualizer" }
     ] },
-    { id: "extras", title: "Corner buttons", desc: "Other lyrics, library, sync.", rows: [
-        { type: "part", part: "tools", label: "Corner buttons: show and place" },
-        { type: "part", part: "nudge", label: "Sync row: show and place" }
-    ] },
-    { id: "behavior", title: "Pointer", desc: "Mouse over the card.", rows: [
+    { id: "behavior", tab: "more", title: "Pointer", desc: "Mouse over the card.", rows: [
         { key: "scrollVolume", type: "bool", label: "Scroll changes the volume" },
         { key: "hoverLift", type: "bool", label: "Lift on hover" }
     ] },
-    { id: "panel", title: "In a panel", desc: "In a panel only.", rows: [
+    { id: "panel", tab: "more", title: "In a panel", desc: "In a panel only.", rows: [
         { key: "panelMode", type: "combo", label: "In a panel", options: ["The card", "A small pill that opens the card", "The card when there is room, else the pill"] },
         { key: "panelOrientation", type: "combo", label: "Turn the card", options: ["By itself in a vertical panel", "Never", "Left", "Right"], when: { key: "panelMode", in: [0, 2] } },
         { key: "panelCardSizing", type: "combo", label: "Size of the card", options: ["Fit the panel's thickness", "A fixed scale"], when: { key: "panelMode", in: [0, 2] } },
@@ -361,7 +364,7 @@ const cardSections = [
         { key: "pillPopupTrigger", type: "combo", label: "Open the card by", options: ["Clicking", "Hovering", "Clicking or hovering"], when: { key: "panelMode", in: [1, 2] } },
         { key: "pillClick", type: "combo", label: "Clicking the pill", options: ["Opens the card", "Plays or pauses", "Skips to the next song"], when: { key: "panelMode", in: [1, 2] }, hint: "Middle click plays or pauses." }
     ] },
-    { id: "pill", title: "Pill look", desc: "Pill only.", rows: [
+    { id: "pill", tab: "more", title: "Pill look", desc: "Pill only.", rows: [
         { key: "pillArtShape", type: "combo", label: "Cover shape", options: ["Sharp", "Rounded", "Squircle", "Circle", "Vinyl record", "CD"], when: { key: "panelMode", in: [1, 2] } },
         { key: "pillArtBorder", type: "int", label: "Cover border", unit: { suffix: " px" }, min: 0, max: 8, when: { key: "panelMode", in: [1, 2] }, off: "None" },
         { key: "pillArtGlow", type: "int", label: "Cover glow", min: 0, max: 100, when: { key: "panelMode", in: [1, 2] }, off: "Off" },
@@ -402,17 +405,21 @@ const pages = [
     { id: "general", title: "General", icon: "configure", subtitle: "What shows, its size, when it rests.", sections: general },
     { id: "lyrics", title: "Lyrics", icon: "format-text-bold", subtitle: "The lines of the song.", banner: { key: "showLyrics", text: "The lyrics are off.", button: "Turn them on" }, preview: "lyrics", sections: lyrics },
     { id: "visualizer", title: "Visualizer", icon: "audio-input-microphone", subtitle: "Bars and waves for the music.",
-      banner: { key: "showVisualizer", text: "The visualizer is off.", button: "Turn it on" }, preview: "viz", sections: visualizer },
+      banner: { key: "showVisualizer", text: "The visualizer is off.", button: "Turn it on" }, preview: "viz", sections: visualizer,
+      tabs: [{ id: "look", title: "Look" }, { id: "react", title: "Reaction and position" }] },
     { id: "audio", title: "Audio input", icon: "audio-input-line", subtitle: "Where the sound comes from.",
       banner: { key: "showVisualizer", text: "The visualizer is off.", button: "Turn it on" }, sections: audio },
     { id: "card", title: "Card", icon: "view-media-playlist", subtitle: "Cover, title, buttons, seek bar.",
-      banner: { key: "showCard", text: "The card is off.", button: "Turn it on" }, preview: "card", sections: cardSections },
+      banner: { key: "showCard", text: "The card is off.", button: "Turn it on" }, preview: "card", sections: cardSections,
+      tabs: [{ id: "layout", title: "Layout" }, { id: "parts", title: "Parts" }, { id: "more", title: "Hover and panel" }] },
     { id: "looks", title: "Looks", icon: "draw-brush", subtitle: "Ready-made looks, and your own.", preview: "widget", sections: looks },
-    { id: "sources", title: "Sources", icon: "folder-music", subtitle: "Where lyrics come from.", sections: sources }
+    { id: "sources", title: "Sources", icon: "folder-music", subtitle: "Where lyrics come from.", sections: sources },
+    { id: "about", title: "About", icon: "help-about", subtitle: "Version, updates, links.", noSearch: true, sections: [{ id: "about", plain: true, title: "About", desc: "The version, what is new, links.", rows: [{ type: "about" }] }] }
 ]
 
 // ---- helpers (also used by the generator and the tests)
-function rowKeys(r) { return r.keys ? r.keys : (r.key ? [r.key] : []) }
+// the settings a row owns (a row marked `other` only shows a setting of another page)
+function rowKeys(r) { return r.other ? [] : r.keys ? r.keys : (r.key ? [r.key] : []) }
 function pageKeys(p) {
     const out = []
     for (const s of p.sections) for (const r of s.rows) for (const k of rowKeys(r)) out.push(k)
@@ -427,6 +434,7 @@ function pageKeys(p) {
 // the widget). `get(key)` reads a setting.
 function managedBy(kind, get) {
     const card = !!get("showCard"), mode = get("layoutMode") ?? 2
+    if (kind === "card") return card
     if (kind === "lyrics") return card
     if (kind === "viz") return card && [4, 11].indexOf(mode) < 0
     if (kind === "vizfill") return !card && !get("showLyrics") && !!get("showVisualizer")
