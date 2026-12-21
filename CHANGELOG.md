@@ -4,6 +4,7 @@ Each release's section is used for its GitHub release notes (`.github/workflows/
 
 ## 3.2.0
 
+- New setting **Click through when hidden** (General, Hide and pause, on by default): while the widget is hidden (nothing playing, faded after a pause, or a window covers it) it no longer answers the pointer, so you cannot press the seek bar or the buttons by accident.
 - New **About** page in the settings: the version, what is new, links, and a button that checks GitHub for a newer release (only when you press it).
 - The Card page has a clearer layout. Its 13 groups are in three tabs (Layout, Parts, Hover and panel), one group open at a time, and each part's settings are one block: name, Reset and Shown switch on top, then Place and size, Inside the space and Margin.
 - Card parts are spaces, like a div in a web page. X and Y move the space and Width and Height size it (100 % is the whole widget). Moving never changes a size, and a space stops at the widget's edge.

@@ -52,6 +52,8 @@ KCM.SimpleKCM {
     property bool cfg_hideWhenNothingPlayingDefault
     property int cfg_hideAfterSec
     property int cfg_hideAfterSecDefault
+    property bool cfg_clickThroughWhenHidden
+    property bool cfg_clickThroughWhenHiddenDefault
     property bool cfg_pauseOnFullScreenWindow
     property bool cfg_pauseOnFullScreenWindowDefault
     property bool cfg_pauseOnMaximizedWindow

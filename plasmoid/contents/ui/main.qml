@@ -248,7 +248,11 @@ PlasmoidItem {
         clip: true
         scale: root.cfg.hoverLift && hover.hovered ? 1.02 : 1
         Behavior on scale { NumberAnimation { duration: 160 } }
-        opacity: ((root.cfg.hideWhenNothingPlaying && lyrics.idle) || root.faded || root.covered) ? 0
+        // hidden: nothing is playing (and that hides it), it faded after a pause, or a window covers it
+        readonly property bool hiddenNow: (root.cfg.hideWhenNothingPlaying && lyrics.idle) || root.faded || root.covered
+        // click-through: while it is hidden nothing in it answers the pointer (no seek bar, buttons or hover effects by accident)
+        enabled: !(hiddenNow && root.cfg.clickThroughWhenHidden)
+        opacity: hiddenNow ? 0
                  : (root.cfg.dimWhenPaused && !lyrics.playing && !lyrics.idle ? 0.55 : 1)
         Behavior on opacity { NumberAnimation { duration: 250 } }
 

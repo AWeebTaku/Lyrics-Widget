@@ -134,6 +134,16 @@ for (const p of M.pages) {
         check(!/QQC2\.CheckBox/.test(src), `${f}: a CheckBox (an on/off setting is a switch)`);
     }
 }
+// Click through when hidden: a setting on General, on by default, and the widget's content stops answering the pointer while it is hidden
+{
+    const xml = fs.readFileSync(ui + "../config/main.xml", "utf8");
+    check(/name="clickThroughWhenHidden" type="Bool">\s*<default>true<\/default>/.test(xml), "clickThroughWhenHidden is on by default");
+    const general = M.pages.find(p => p.id === "general");
+    check(general.sections.some(s => s.id === "hide" && s.rows.some(r => r.key === "clickThroughWhenHidden")), "General, Hide and pause has the click-through setting");
+    const main = fs.readFileSync(ui + "main.qml", "utf8");
+    check(/enabled: !\(hiddenNow && root\.cfg\.clickThroughWhenHidden\)/.test(main), "the widget's content is disabled while hidden, when the setting is on");
+    check(/opacity: hiddenNow \? 0/.test(main) && /readonly property bool hiddenNow: \(root\.cfg\.hideWhenNothingPlaying && lyrics\.idle\) \|\| root\.faded \|\| root\.covered/.test(main), "hidden means: nothing playing (and that hides it), faded after a pause, or covered");
+}
 // About: registered in both settings windows, and its "what is new" is the CHANGELOG as it stands, for the version being built
 {
     const meta = JSON.parse(fs.readFileSync(ui + "../../metadata.json", "utf8")).KPlugin.Version;

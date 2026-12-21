@@ -4,6 +4,7 @@ const releases = [
     {
         "version": "3.2.0",
         "notes": [
+            "New setting Click through when hidden (General, Hide and pause, on by default): while the widget is hidden (nothing playing, faded after a pause, or a window covers it...",
             "New About page in the settings: the version, what is new, links, and a button that checks GitHub for a newer release (only when you press it).",
             "The Card page has a clearer layout.",
             "Card parts are spaces, like a div in a web page.",
@@ -12,8 +13,7 @@ const releases = [
             "A Color: From the cover switch for the cover frame, card panel, clock, corner buttons and sync row.",
             "The corner buttons and the sync row moved into the Buttons group, and follow the Hidden switch (in wide layouts they showed although it said Hidden).",
             "Title and artist follow Align, shrink to fit a small space, keep the frosted plate whole, and the details drawer stays inside the widget.",
-            "Settings of a kind look and work the same: every alignment is the Align grid, every number a typeable box, every on/off setting a switch.",
-            "Buttons shrink to fit their box and each clickable area is exactly the round button, so previous no longer misses with shuffle and repeat on."
+            "Settings of a kind look and work the same: every alignment is the Align grid, every number a typeable box, every on/off setting a switch."
         ]
     },
     {

@@ -11,8 +11,8 @@ QQC2.ScrollView {
     implicitHeight: 100
     contentWidth: availableWidth
     clip: true
-    readonly property var keys: ["showLyrics","showVisualizer","showCard","cardSurface","panelColorSource","panelColor","surfaceBlur","surfaceDim","panelRadius","compositorGlass","surfaceGrain","surfaceShadow","surfaceEdge","panelGlow","ambientGlow","sizeMode","widthPx","heightPx","hideWhenNothingPlaying","hideAfterSec","pauseOnFullScreenWindow","pauseOnMaximizedWindow","reducedMotion","batterySaver","simpleRender","idleThrottle","dimWhenPaused"]
-    readonly property var defaults: ({"showLyrics":true,"showVisualizer":false,"showCard":false,"cardSurface":0,"panelColorSource":0,"panelColor":"#a0101018","surfaceBlur":40,"surfaceDim":35,"panelRadius":0,"compositorGlass":false,"surfaceGrain":0,"surfaceShadow":false,"surfaceEdge":true,"panelGlow":0,"ambientGlow":0,"sizeMode":0,"widthPx":760,"heightPx":220,"hideWhenNothingPlaying":false,"hideAfterSec":0,"pauseOnFullScreenWindow":true,"pauseOnMaximizedWindow":false,"reducedMotion":false,"batterySaver":false,"simpleRender":false,"idleThrottle":true,"dimWhenPaused":false})
+    readonly property var keys: ["showLyrics","showVisualizer","showCard","cardSurface","panelColorSource","panelColor","surfaceBlur","surfaceDim","panelRadius","compositorGlass","surfaceGrain","surfaceShadow","surfaceEdge","panelGlow","ambientGlow","sizeMode","widthPx","heightPx","hideWhenNothingPlaying","hideAfterSec","clickThroughWhenHidden","pauseOnFullScreenWindow","pauseOnMaximizedWindow","reducedMotion","batterySaver","simpleRender","idleThrottle","dimWhenPaused"]
+    readonly property var defaults: ({"showLyrics":true,"showVisualizer":false,"showCard":false,"cardSurface":0,"panelColorSource":0,"panelColor":"#a0101018","surfaceBlur":40,"surfaceDim":35,"panelRadius":0,"compositorGlass":false,"surfaceGrain":0,"surfaceShadow":false,"surfaceEdge":true,"panelGlow":0,"ambientGlow":0,"sizeMode":0,"widthPx":760,"heightPx":220,"hideWhenNothingPlaying":false,"hideAfterSec":0,"clickThroughWhenHidden":true,"pauseOnFullScreenWindow":true,"pauseOnMaximizedWindow":false,"reducedMotion":false,"batterySaver":false,"simpleRender":false,"idleThrottle":true,"dimWhenPaused":false})
 
     property bool cfg_showLyrics
     property bool cfg_showLyricsDefault
@@ -54,6 +54,8 @@ QQC2.ScrollView {
     property bool cfg_hideWhenNothingPlayingDefault
     property int cfg_hideAfterSec
     property int cfg_hideAfterSecDefault
+    property bool cfg_clickThroughWhenHidden
+    property bool cfg_clickThroughWhenHiddenDefault
     property bool cfg_pauseOnFullScreenWindow
     property bool cfg_pauseOnFullScreenWindowDefault
     property bool cfg_pauseOnMaximizedWindow

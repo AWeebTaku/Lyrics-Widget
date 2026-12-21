@@ -72,6 +72,7 @@ const general = [
     { id: "hide", title: "Hide and pause", desc: "When it steps aside.", rows: [
         { key: "hideWhenNothingPlaying", type: "bool", label: "Hide when nothing is playing" },
         { key: "hideAfterSec", type: "int", label: "Hide after pause or silence", unit: { suffix: " s" }, min: 0, max: 3600, step: 10, off: "Off" },
+        { key: "clickThroughWhenHidden", type: "bool", label: "Click through when hidden", hint: "While it is hidden, nothing in it answers the pointer." },
         { key: "pauseOnFullScreenWindow", type: "bool", label: "Pause for full-screen windows" },
         { key: "pauseOnMaximizedWindow", type: "bool", label: "Hide while a window is maximized" }
     ] },
