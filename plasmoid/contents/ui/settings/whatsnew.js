@@ -2,26 +2,18 @@
 .pragma library
 const releases = [
     {
+        "version": "3.2.1",
+        "notes": [
+            "Settings, Card: the Align for the lyrics and the visualizer (and the card panel's color) now wait for Apply like every other setting, instead of changing the widget ri...",
+            "Visualizer: back to the original look."
+        ]
+    },
+    {
         "version": "3.2.0",
         "notes": [
             "New setting Click through when hidden (General, Hide and pause, on by default): while the widget is hidden (nothing playing, faded after a pause, or a window covers it...",
             "New About page in the settings: the version, what is new, links, and a button that checks GitHub for a newer release (only when you press it).",
-            "The Card page has a clearer layout.",
-            "Card parts are spaces, like a div in a web page.",
-            "Every part has Align (a 3 x 3 grid) and Scale.",
-            "Margin only: Padding is gone, since it did the same thing.",
-            "A Color: From the cover switch for the cover frame, card panel, clock, corner buttons and sync row.",
-            "The corner buttons and the sync row moved into the Buttons group, and follow the Hidden switch (in wide layouts they showed although it said Hidden).",
-            "Title and artist follow Align, shrink to fit a small space, keep the frosted plate whole, and the details drawer stays inside the widget.",
-            "Settings of a kind look and work the same: every alignment is the Align grid, every number a typeable box, every on/off setting a switch."
-        ]
-    },
-    {
-        "version": "3.1.0",
-        "notes": [
-            "Romanization now covers more languages: Russian, Greek, Arabic, Hebrew, Thai, Hindi and other scripts, besides Japanese, Korean and Chinese.",
-            "The lyrics library has a Language section: pick the song's lyric language and the language its romanization is made for (or turn romanization off for that song).",
-            "On the Card page, a part's X, Y, Width and Height are now a percentage of the widget's own size (not pixels), and a moved or resized part keeps that share when the wid..."
+            "The Card page has a clearer layout."
         ]
     }
 ]

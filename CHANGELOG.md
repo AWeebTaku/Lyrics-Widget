@@ -2,6 +2,11 @@
 
 Each release's section is used for its GitHub release notes (`.github/workflows/release.yml`), so keep the heading as `## <version>`.
 
+## 3.2.1
+
+- Settings, Card: the Align for the lyrics and the visualizer (and the card panel's color) now wait for Apply like every other setting, instead of changing the widget right away.
+- Visualizer: back to the original look. **Cover color strength** starts at 0 % again (the cover's own colors; raise it for more vivid ones), and the bars under Sparkles and Gravity sparks are faint again. Sparks still fire on every beat.
+
 ## 3.2.0
 
 - New setting **Click through when hidden** (General, Hide and pause, on by default): while the widget is hidden (nothing playing, faded after a pause, or a window covers it) it no longer answers the pointer, so you cannot press the seek bar or the buttons by accident.

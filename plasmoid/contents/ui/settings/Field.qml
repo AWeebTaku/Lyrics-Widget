@@ -27,7 +27,7 @@ ColumnLayout {
     readonly property var win: Window.window
     function get(key) { return row.other && win && win.get ? win.get(key) : kcm["cfg_" + key] }
     function put(key, v) {
-        if (row.other && win && win.setKey) { if (win.get(key) !== v) win.setKey(key, v); return }
+        if (row.other && win && win.setPending) { if (win.get(key) !== v) win.setPending(key, v); return }
         if (kcm["cfg_" + key] !== v) kcm["cfg_" + key] = v
     }
 

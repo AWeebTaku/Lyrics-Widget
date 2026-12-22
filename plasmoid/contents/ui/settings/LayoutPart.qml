@@ -191,7 +191,7 @@ Rectangle {
                 h: ed.placeKeys ? (ed.placeOf(0) ?? 1) : (ed.e.ah ?? 0)
                 v: ed.placeKeys ? (ed.placeOf(1) ?? 1) : (ed.e.av ?? 0)
                 onPicked: (h, v) => {
-                    if (ed.placeKeys) { if (ed.win && ed.win.setKey) { ed.win.setKey(ed.placeKeys[0], h); ed.win.setKey(ed.placeKeys[1], v) } return }
+                    if (ed.placeKeys) { if (ed.win && ed.win.setPending) { ed.win.setPending(ed.placeKeys[0], h); ed.win.setPending(ed.placeKeys[1], v) } return }
                     ed.edit("ah", h); ed.edit("av", v)
                     // a part that fills its space has nothing to move until it takes less of it: Scale goes to 70 % the first time
                     if (!ed.part.fixed && !ed.part.text && ed.e.sc === undefined) ed.edit("sc", 70)

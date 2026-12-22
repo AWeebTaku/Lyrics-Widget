@@ -65,3 +65,10 @@ for (const every of [1, 2, 3, 4]) {
     assert.strictEqual(sb.g, beats, `sparks caught ${sb.g} of ${beats} beats when painting every ${every} frame(s)`)
 }
 console.log('viz: ok')
+
+// the look of the spark styles is the original one: faint bars under the sparks (only the beat catching was fixed)
+{
+    const body = src.slice(src.indexOf('function particles('), src.indexOf('function sparkles('))
+    assert.ok(/ctx\.globalAlpha = 0\.35/.test(body), 'the bars under the sparks are drawn at 35 % opacity, as in the original look')
+}
+console.log('viz: original spark look ok')

@@ -144,6 +144,11 @@ for (const p of M.pages) {
     check(/enabled: !\(hiddenNow && root\.cfg\.clickThroughWhenHidden\)/.test(main), "the widget's content is disabled while hidden, when the setting is on");
     check(/opacity: hiddenNow \? 0/.test(main) && /readonly property bool hiddenNow: \(root\.cfg\.hideWhenNothingPlaying && lyrics\.idle\) \|\| root\.faded \|\| root\.covered/.test(main), "hidden means: nothing playing (and that hides it), faded after a pause, or covered");
 }
+// the cover colors are not boosted unless the user raises Cover color strength (the original look)
+{
+    const xml = fs.readFileSync(ui + "../config/main.xml", "utf8");
+    check(/name="vizVivid" type="Int">\s*<default>0<\/default>/.test(xml), "Cover color strength starts at 0 %: the cover's own colors");
+}
 // About: registered in both settings windows, and its "what is new" is the CHANGELOG as it stands, for the version being built
 {
     const meta = JSON.parse(fs.readFileSync(ui + "../../metadata.json", "utf8")).KPlugin.Version;

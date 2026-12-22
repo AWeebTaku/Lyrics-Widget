@@ -48,8 +48,25 @@ QQC2.ApplicationWindow {
                                     card: "CardPanel", looks: "LooksPanel", sources: "SourcesPanel", about: "AboutPanel" })
 
     function panel(i) { return panels.itemAt(i) ? panels.itemAt(i).item : null }
+    // Edits made on another page than the one that owns the setting (the Card page's Align for the lyrics and the visualizer, the card
+    // panel's color): kept here until Apply like every other edit. A page that has not been opened yet cannot hold them, so they wait
+    // here and go into the page when it is built; Apply writes them after the pages.
+    property var extras: ({})
+    function setPending(key, value) {
+        const e = Object.assign({}, extras)
+        e[key] = value
+        extras = e
+        for (let i = 0; i < panels.count; ++i) {
+            const it = panel(i)
+            if (it && it["cfg_" + key] !== undefined) it["cfg_" + key] = value
+        }
+    }
+    function applyExtras(it) {            // a page that was just built takes the waiting edits that are its own
+        for (const k of Object.keys(extras)) if (it["cfg_" + k] !== undefined) it["cfg_" + k] = extras[k]
+    }
     function load() {
         if (!cfg) return
+        extras = ({})
         for (let i = 0; i < panels.count; ++i) {
             const it = panel(i)
             if (it) it.load(cfg)
@@ -57,6 +74,7 @@ QQC2.ApplicationWindow {
     }
     // Put the pages' values over `o` (a copy of the saved settings): what the previews draw. One pass over the pages' own keys.
     function collect(o) {
+        for (const k of Object.keys(extras)) o[k] = extras[k]
         for (let i = 0; i < panels.count; ++i) {
             const it = panel(i)
             if (!it || it.loading) continue
@@ -72,7 +90,7 @@ QQC2.ApplicationWindow {
             const it = panel(i)
             if (it && it["cfg_" + key] !== undefined) return it["cfg_" + key]
         }
-        return cfg ? cfg[key] : undefined
+        return extras[key] !== undefined ? extras[key] : cfg ? cfg[key] : undefined
     }
     // Set one setting right away (the "Turn it on" notices, applying a look): in the widget's configuration, and in every page that
     // has loaded it, so a page does not write its older value back on Apply (the General page's "show the visualizer" switch).
@@ -91,6 +109,11 @@ QQC2.ApplicationWindow {
     function countPending() {
         let n = 0
         if (cfg) for (let i = 0; i < panels.count; ++i) { const it = panel(i); if (it) n += it.changes(cfg) }
+        if (cfg) for (const k of Object.keys(extras)) {
+            let held = false           // a built page that holds it already counts it
+            for (let i = 0; i < panels.count && !held; ++i) { const it = panel(i); held = !!it && it["cfg_" + k] !== undefined }
+            if (!held && JSON.stringify(extras[k]) !== JSON.stringify(cfg[k])) ++n
+        }
         return n
     }
     Timer { interval: 300; repeat: true; running: win.visible; onTriggered: win.pending = win.countPending() }
@@ -102,6 +125,10 @@ QQC2.ApplicationWindow {
             const it = panel(i)
             if (it) changed += it.save(cfg)
         }
+        for (const k of Object.keys(extras)) {
+            if (JSON.stringify(extras[k]) !== JSON.stringify(cfg[k])) { cfg[k] = extras[k]; ++changed }
+        }
+        extras = ({})
         if (changed > 0) cfg.writeConfig()
         pending = 0
         note = changed > 0 ? i18n("Applied: %1 changed.", changed) : i18n("Nothing to apply.")
@@ -178,7 +205,7 @@ QQC2.ApplicationWindow {
                         active: win.seen[index] === true
                         asynchronous: true       // built a piece at a time: the window keeps answering while a big page is made
                         source: win.files[modelData.id] ? Qt.resolvedUrl("settings/" + win.files[modelData.id] + ".qml") : ""
-                        onLoaded: if (win.cfg) item.load(win.cfg)
+                        onLoaded: if (win.cfg) { item.load(win.cfg); win.applyExtras(item) }
                     }
                 }
             }
