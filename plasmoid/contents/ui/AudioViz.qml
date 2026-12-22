@@ -64,6 +64,8 @@ Item {
                                      || Plasmoid.configuration.vizTrebleWeight !== 100 || Plasmoid.configuration.vizTaper
                                      || Plasmoid.configuration.vizSpacing !== 0
 
+    // the ring is only drawn for Bars, Wave and Blocks; a saved "on" must not change the other styles
+    readonly property bool ring: Plasmoid.configuration.circleMode && root.style <= Enum.VisualizerStyles.Blocks
     property int barGap: {
         if (Enum.isLineStyle(root.style))
             return Math.max(1, root.barG);
@@ -71,7 +73,7 @@ Item {
     }
     property int barCount: {
         let bars = 1;
-        const span = Plasmoid.configuration.circleMode ? minimumDimension : (sideways ? height : width);
+        const span = root.ring ? minimumDimension : (sideways ? height : width);
         if (Enum.isLineStyle(root.style))
             bars = Math.floor((span + barGap) / barGap);
         else
@@ -233,7 +235,7 @@ Item {
             id: visualizer
             anchors.fill: parent
             visualizerStyle: root.style
-            circleMode: Plasmoid.configuration.circleMode
+            circleMode: root.ring
             circleModeSize: Plasmoid.configuration.circleModeSize
             circleModeFill: Plasmoid.configuration.circleModeFill
             barWidth: root.barW
@@ -264,10 +266,10 @@ Item {
             slow: Plasmoid.configuration.idleThrottle && analysis.silentMs > 3000
             values: {
                 let values = [...(root.analysed ? analysis.levels : cava.values)];
-                if (Plasmoid.configuration.circleMode && Plasmoid.configuration.outputChannels === "stereo")
+                if (root.ring && Plasmoid.configuration.outputChannels === "stereo")
                     return Utils.swapChannels(values);
                 if (root.style === Enum.VisualizerStyles.Wave
-                        && Plasmoid.configuration.pinnedDownSides && !Plasmoid.configuration.circleMode
+                        && Plasmoid.configuration.pinnedDownSides && !root.ring
                         && !Plasmoid.configuration.waveform) {
                     values[0] = 0;
                     values[values.length - 1] = 0;

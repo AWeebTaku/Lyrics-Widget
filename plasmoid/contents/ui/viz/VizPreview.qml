@@ -27,7 +27,10 @@ Rectangle {
     radius: 8
     clip: true
 
-    readonly property int bars: 56
+    // as in the widget: a ring has as many bars as fit around the shorter side
+    readonly property bool ring: (s.circleMode ?? false) && (s.visualizerStyle ?? 1) <= Enum.VisualizerStyles.Blocks
+    readonly property int bars: ring ? Math.max(8, Math.min(56, Math.floor((Math.min(width, height) - 16 + (s.barGap ?? 5)) / ((s.barWidth ?? 2) + (s.barGap ?? 5)))))
+                                     : 56
     property var raw: []
     readonly property bool gpu: Enum.isGpuStyle(s.visualizerStyle ?? 1)
 
@@ -101,7 +104,8 @@ Rectangle {
         id: vv
         anchors.fill: parent
         visualizerStyle: root.s.visualizerStyle ?? 1
-        circleMode: false; circleModeSize: 0.5; circleModeFill: false
+        circleMode: root.ring
+        circleModeSize: root.s.circleModeSize ?? 0.5; circleModeFill: root.s.circleModeFill ?? false
         barWidth: root.s.barWidth ?? 2
         blockHeight: root.s.blockHeight ?? 2; blockSpacing: root.s.blockSpacing ?? 2; barGap: root.s.barGap ?? 5
         centeredBars: root.s.centeredBars ?? false; waveMode: root.s.waveMode ?? 0

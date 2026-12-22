@@ -30,6 +30,12 @@ KCM.SimpleKCM {
     property bool cfg_waveSimulateWaveformDefault
     property int cfg_orientation
     property int cfg_orientationDefault
+    property bool cfg_circleMode
+    property bool cfg_circleModeDefault
+    property real cfg_circleModeSize
+    property real cfg_circleModeSizeDefault
+    property bool cfg_circleModeFill
+    property bool cfg_circleModeFillDefault
     property int cfg_barWidth
     property int cfg_barWidthDefault
     property int cfg_barGap
@@ -46,12 +52,6 @@ KCM.SimpleKCM {
     property bool cfg_allowCustomQmlDefault
     property string cfg_customQmlFile
     property string cfg_customQmlFileDefault
-    property bool cfg_circleMode
-    property bool cfg_circleModeDefault
-    property real cfg_circleModeSize
-    property real cfg_circleModeSizeDefault
-    property bool cfg_circleModeFill
-    property bool cfg_circleModeFillDefault
     property int cfg_vizColorMode
     property int cfg_vizColorModeDefault
     property int cfg_vizPalette

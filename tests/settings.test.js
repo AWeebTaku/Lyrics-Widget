@@ -149,6 +149,19 @@ for (const p of M.pages) {
     const xml = fs.readFileSync(ui + "../config/main.xml", "utf8");
     check(/name="vizVivid" type="Int">\s*<default>0<\/default>/.test(xml), "Cover color strength starts at 0 %: the cover's own colors");
 }
+// the ring settings sit in Style (no Circle section of their own) and show only for the styles that can be a ring
+{
+    const pages = M.pages;
+    const vis = pages.find(p => p.id === "visualizer");
+    check(!vis.sections.some(sec => sec.id === "circle"), "no separate Circle section");
+    const style = vis.sections.find(sec => sec.id === "style");
+    for (const k of ["circleMode", "circleModeSize", "circleModeFill"]) {
+        const row = style.rows.find(r => r.key === k);
+        check(!!row, k + " is in Style");
+        const w = [].concat(row.when || []).find(x => x.key === "visualizerStyle");
+        check(!!w && JSON.stringify(w.in) === "[0,1,2]", k + " shows only for Bars, Wave and Blocks");
+    }
+}
 // About: registered in both settings windows, and its "what is new" is the CHANGELOG as it stands, for the version being built
 {
     const meta = JSON.parse(fs.readFileSync(ui + "../../metadata.json", "utf8")).KPlugin.Version;

@@ -4,6 +4,7 @@ const releases = [
     {
         "version": "3.2.1",
         "notes": [
+            "Visualizer: the Circle section is gone.",
             "Settings, Card: the Align for the lyrics and the visualizer (and the card panel's color) now wait for Apply like every other setting, instead of changing the widget ri...",
             "Visualizer: back to the original look."
         ]

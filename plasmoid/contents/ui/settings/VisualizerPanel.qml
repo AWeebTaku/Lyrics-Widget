@@ -11,8 +11,8 @@ QQC2.ScrollView {
     implicitHeight: 100
     contentWidth: availableWidth
     clip: true
-    readonly property var keys: ["visualizerStyle","waveMode","fillWave","pinnedDownSides","drawInactiveBlocks","roundedBars","centeredBars","waveSimulateWaveform","orientation","barWidth","barGap","blockHeight","blockSpacing","ribbonCurvature","ribbonFullness","allowCustomQml","customQmlFile","circleMode","circleModeSize","circleModeFill","vizColorMode","vizPalette","vizRainbowSpeed","barColors","waveFillColors","inactiveBlockColors","vizColorFlow","vizVivid","vizColorByLevel","vizGlow","vizGlowColorMode","vizSmoothing","vizReleaseMs","vizPeakFall","vizBassWeight","vizTrebleWeight","vizTaper","vizSpacing","fadeVizWhenPaused","vizWidthPct","vizHeightPct","vizHAlign","vizVAlign","vizOffsetX","vizOffsetY"]
-    readonly property var defaults: ({"visualizerStyle":1,"waveMode":0,"fillWave":true,"pinnedDownSides":false,"drawInactiveBlocks":false,"roundedBars":false,"centeredBars":false,"waveSimulateWaveform":false,"orientation":1,"barWidth":2,"barGap":5,"blockHeight":2,"blockSpacing":2,"ribbonCurvature":100,"ribbonFullness":100,"allowCustomQml":false,"customQmlFile":"","circleMode":false,"circleModeSize":0.5,"circleModeFill":false,"vizColorMode":0,"vizPalette":0,"vizRainbowSpeed":30,"barColors":"{}","waveFillColors":"{}","inactiveBlockColors":"{}","vizColorFlow":0,"vizVivid":0,"vizColorByLevel":false,"vizGlow":0,"vizGlowColorMode":0,"vizSmoothing":0,"vizReleaseMs":350,"vizPeakFall":40,"vizBassWeight":100,"vizTrebleWeight":100,"vizTaper":false,"vizSpacing":0,"fadeVizWhenPaused":false,"vizWidthPct":100,"vizHeightPct":60,"vizHAlign":1,"vizVAlign":2,"vizOffsetX":0,"vizOffsetY":0})
+    readonly property var keys: ["visualizerStyle","waveMode","fillWave","pinnedDownSides","drawInactiveBlocks","roundedBars","centeredBars","waveSimulateWaveform","orientation","circleMode","circleModeSize","circleModeFill","barWidth","barGap","blockHeight","blockSpacing","ribbonCurvature","ribbonFullness","allowCustomQml","customQmlFile","vizColorMode","vizPalette","vizRainbowSpeed","barColors","waveFillColors","inactiveBlockColors","vizColorFlow","vizVivid","vizColorByLevel","vizGlow","vizGlowColorMode","vizSmoothing","vizReleaseMs","vizPeakFall","vizBassWeight","vizTrebleWeight","vizTaper","vizSpacing","fadeVizWhenPaused","vizWidthPct","vizHeightPct","vizHAlign","vizVAlign","vizOffsetX","vizOffsetY"]
+    readonly property var defaults: ({"visualizerStyle":1,"waveMode":0,"fillWave":true,"pinnedDownSides":false,"drawInactiveBlocks":false,"roundedBars":false,"centeredBars":false,"waveSimulateWaveform":false,"orientation":1,"circleMode":false,"circleModeSize":0.5,"circleModeFill":false,"barWidth":2,"barGap":5,"blockHeight":2,"blockSpacing":2,"ribbonCurvature":100,"ribbonFullness":100,"allowCustomQml":false,"customQmlFile":"","vizColorMode":0,"vizPalette":0,"vizRainbowSpeed":30,"barColors":"{}","waveFillColors":"{}","inactiveBlockColors":"{}","vizColorFlow":0,"vizVivid":0,"vizColorByLevel":false,"vizGlow":0,"vizGlowColorMode":0,"vizSmoothing":0,"vizReleaseMs":350,"vizPeakFall":40,"vizBassWeight":100,"vizTrebleWeight":100,"vizTaper":false,"vizSpacing":0,"fadeVizWhenPaused":false,"vizWidthPct":100,"vizHeightPct":60,"vizHAlign":1,"vizVAlign":2,"vizOffsetX":0,"vizOffsetY":0})
 
     property int cfg_visualizerStyle
     property int cfg_visualizerStyleDefault
@@ -32,6 +32,12 @@ QQC2.ScrollView {
     property bool cfg_waveSimulateWaveformDefault
     property int cfg_orientation
     property int cfg_orientationDefault
+    property bool cfg_circleMode
+    property bool cfg_circleModeDefault
+    property real cfg_circleModeSize
+    property real cfg_circleModeSizeDefault
+    property bool cfg_circleModeFill
+    property bool cfg_circleModeFillDefault
     property int cfg_barWidth
     property int cfg_barWidthDefault
     property int cfg_barGap
@@ -48,12 +54,6 @@ QQC2.ScrollView {
     property bool cfg_allowCustomQmlDefault
     property string cfg_customQmlFile
     property string cfg_customQmlFileDefault
-    property bool cfg_circleMode
-    property bool cfg_circleModeDefault
-    property real cfg_circleModeSize
-    property real cfg_circleModeSizeDefault
-    property bool cfg_circleModeFill
-    property bool cfg_circleModeFillDefault
     property int cfg_vizColorMode
     property int cfg_vizColorModeDefault
     property int cfg_vizPalette

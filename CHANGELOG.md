@@ -4,6 +4,7 @@ Each release's section is used for its GitHub release notes (`.github/workflows/
 
 ## 3.2.1
 
+- Visualizer: the Circle section is gone. Its settings (bend into a circle, size, fill) are now in Style, and show only for Bars, Wave and Blocks, the styles that can be a ring. A saved circle setting no longer changes the bar count of the other styles, and the settings preview now shows the ring.
 - Settings, Card: the Align for the lyrics and the visualizer (and the card panel's color) now wait for Apply like every other setting, instead of changing the widget right away.
 - Visualizer: back to the original look. **Cover color strength** starts at 0 % again (the cover's own colors; raise it for more vivid ones), and the bars under Sparkles and Gravity sparks are faint again. Sparks still fire on every beat.
 

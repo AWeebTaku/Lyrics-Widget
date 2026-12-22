@@ -164,6 +164,9 @@ const visualizer = [
         { key: "centeredBars", type: "bool", label: "Centered" },
         { key: "waveSimulateWaveform", type: "bool", label: "Simulate a waveform", when: [{ key: "visualizerStyle", in: [1] }, { key: "centeredBars", in: [true] }] },
         { key: "orientation", type: "combo", label: "Grows from", options: ["Top", "Bottom", "Left", "Right"] },
+        { key: "circleMode", type: "bool", label: "Bend into a circle", hint: "Bars, Wave and Blocks only.", when: { key: "visualizerStyle", in: [0, 1, 2] } },
+        { key: "circleModeSize", type: "real", label: "Circle size", min: 0, max: 99, scale: 100, when: [{ key: "visualizerStyle", in: [0, 1, 2] }, { key: "circleMode", in: [true] }] },
+        { key: "circleModeFill", type: "bool", label: "Fill the circle", when: [{ key: "visualizerStyle", in: [0, 1, 2] }, { key: "circleMode", in: [true] }] },
         { key: "barWidth", type: "int", label: "Bar or line width", min: 1, max: 999 },
         { key: "barGap", type: "int", label: "Gap between bars", min: 0, max: 999 },
         { key: "blockHeight", type: "int", label: "Block height", min: 1, max: 999, when: { key: "visualizerStyle", in: [2] } },
@@ -172,11 +175,6 @@ const visualizer = [
         { key: "ribbonFullness", type: "int", label: "Ribbon fullness", unit: { suffix: " %" }, min: 10, max: 300, when: { key: "visualizerStyle", in: [12, 22] } },
         { key: "allowCustomQml", type: "bool", label: "Allow my own QML visualizers", hint: "Runs your file with no sandbox." },
         { key: "customQmlFile", type: "file", folder: "visualizers", label: "Custom visualizer file", when: { key: "allowCustomQml", in: [true] } }
-    ] },
-    { id: "circle", tab: "look", title: "Circle", desc: "Bend into a ring.", rows: [
-        { key: "circleMode", type: "bool", label: "Circle mode" },
-        { key: "circleModeSize", type: "real", label: "Circle size", min: 0, max: 99, scale: 100, when: { key: "circleMode", in: [true] } },
-        { key: "circleModeFill", type: "bool", label: "Fill the circle", when: { key: "circleMode", in: [true] } }
     ] },
     { id: "colors", tab: "look", title: "Colors", desc: "How it is colored.", rows: [
         { key: "vizColorMode", type: "combo", label: "Color mode", options: ["The colors set below", "A palette", "Rainbow", "Rainbow pushed by the treble", "Colors from the album cover"],
