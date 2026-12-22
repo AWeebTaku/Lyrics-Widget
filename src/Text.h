@@ -441,7 +441,8 @@ inline double score(const Candidate &want, int wantSec, const QString &title,
     // Different artist: only believable when it's the same title *and* the same length
     // (providers spell artists differently: "Yorushika" vs "ヨルシカ"). Stops "Fallen" by one
     // band matching "Fallen" by another.
-    if (as < 0.5 && !(ts == 1 && wantSec > 0 && std::abs(durSec - wantSec) <= 2))
+    const bool otherArtist = as < 0.5;
+    if (otherArtist && !(ts == 1 && wantSec > 0 && std::abs(durSec - wantSec) <= 2))
         return -1;
     // Title alone (no artist to check): the length has to vouch for it.
     if (want.boxed && ts < 0.9)
@@ -455,6 +456,11 @@ inline double score(const Candidate &want, int wantSec, const QString &title,
     }
     if (!wantAlbum.isEmpty() && !album.isEmpty() && similarity(wantAlbum, album) >= 0.8)
         s += 0.1; // same release: strongest sign it is the same recording
+    // Another artist, both written in Latin letters: most likely another recording of the same title (a cover). Usable when nothing
+    // better exists, but never "confident", so the other providers are asked too and a real match for this artist wins.
+    // (Across scripts the names are just spelled differently, so that case keeps its score.)
+    if (otherArtist && !want.artist.isEmpty() && !hasNonLatin(want.artist) && !hasNonLatin(artist))
+        s = std::min(s, 0.7);
     return s;
 }
 

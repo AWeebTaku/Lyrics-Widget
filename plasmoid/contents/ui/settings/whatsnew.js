@@ -4,6 +4,7 @@ const releases = [
     {
         "version": "3.2.1",
         "notes": [
+            "Lyrics: another artist's song with the same title and length (a cover, for example) is no longer taken as a confident match.",
             "Visualizer: the Circle section is gone.",
             "Settings, Card: the Align for the lyrics and the visualizer (and the card panel's color) now wait for Apply like every other setting, instead of changing the widget ri...",
             "Visualizer: back to the original look."

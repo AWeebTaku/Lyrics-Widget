@@ -156,6 +156,14 @@ int main()
         // the same title and length (to the second) is believable across scripts: "ヨルシカ" vs "Yorushika"
         CHECK(score({"Yorushika", "Hitchcock"}, 214, "Hitchcock", "ヨルシカ", 214) > 0.5);
     }
+    {   // a cover and another artist's recording of the same title and length: usable, but never confident (the lyrics fetcher
+        // takes 0.9 as "enough", and LRCLIB adds 0.15 for a synced answer), so the other providers are asked as well
+        const Candidate cover{"Pamela Bates", "Smalltown Boy"};
+        const double other = score(cover, 144, "Smalltown Boy", "Marcus Layton, Indiana", 144);
+        CHECK(other >= 0.55 && other + 0.15 < 0.9);
+        CHECK(score(cover, 144, "Smalltown Boy", "Pamela Bates", 144) + 0.15 >= 0.9);            // the real match is still confident
+        CHECK(score({"Yorushika", "Hitchcock"}, 214, "Hitchcock", "ヨルシカ", 214) + 0.15 >= 0.9 - 0.2); // across scripts: not capped
+    }
     {   // title alone: the length has to vouch (6 s), or 2 s in the second pass
         Candidate plain{"", "Some Song"};
         CHECK(score(plain, 200, "Some Song", "Anyone", 204) > 0.5);
