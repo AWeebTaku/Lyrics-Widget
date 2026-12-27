@@ -2,20 +2,17 @@
 .pragma library
 const releases = [
     {
+        "version": "3.2.2",
+        "notes": [
+            "Lyrics: a remix uploaded by the remixer (\"Kendrick Lamar, SZA - All The Stars (Fletz Remix)\" by Fletz) is no longer read as \"artist All The Stars (Fletz Remix)\"."
+        ]
+    },
+    {
         "version": "3.2.1",
         "notes": [
             "Lyrics: another artist's song with the same title and length (a cover, for example) is no longer taken as a confident match.",
             "Visualizer: the Circle section is gone.",
-            "Settings, Card: the Align for the lyrics and the visualizer (and the card panel's color) now wait for Apply like every other setting, instead of changing the widget ri...",
-            "Visualizer: back to the original look."
-        ]
-    },
-    {
-        "version": "3.2.0",
-        "notes": [
-            "New setting Click through when hidden (General, Hide and pause, on by default): while the widget is hidden (nothing playing, faded after a pause, or a window covers it...",
-            "New About page in the settings: the version, what is new, links, and a button that checks GitHub for a newer release (only when you press it).",
-            "The Card page has a clearer layout."
+            "Settings, Card: the Align for the lyrics and the visualizer (and the card panel's color) now wait for Apply like every other setting, instead of changing the widget ri..."
         ]
     }
 ]

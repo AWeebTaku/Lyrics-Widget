@@ -141,6 +141,18 @@ int main()
         CHECK(!splitTransition(track("Alright - Kendrick Lamar", ""), a, b));
     }
 
+    {   // a remix by the player's own artist: its name inside "(Fletz Remix)" does not make the right side the artist
+        const auto c = Text::candidates(track("Kendrick Lamar, SZA - All The Stars (Fletz Remix)", "Fletz", "", 281));
+        CHECK(has(c, "Kendrick Lamar, SZA", "All The Stars (Fletz Remix)", 1));
+        CHECK(has(c, "Kendrick Lamar, SZA", "All The Stars", 2));   // the original, searched in the first two guesses
+        // other videos uploaded by a channel: "Artist - Song (Channel Remix)", "[Nightcore]", "(Sped Up)"
+        CHECK(has(Text::candidates(track("Dua Lipa - Levitating (Kygo Remix)", "Kygo", "", 200)), "Dua Lipa", "Levitating (Kygo Remix)", 1));
+        CHECK(has(Text::candidates(track("Dua Lipa - Levitating (Kygo Remix)", "Kygo", "", 200)), "Dua Lipa", "Levitating", 2));
+        CHECK(has(Text::candidates(track("Billie Eilish - bad guy (Fletz Flip)", "Fletz", "", 200)), "Billie Eilish", "bad guy", 2));
+        CHECK(has(Text::candidates(track("The Weeknd - Blinding Lights [Nightcore]", "Nightcore Hub", "", 180)), "The Weeknd", "Blinding Lights [Nightcore]", 1));
+        // an artist who really is the right side still is: "Song - Artist"
+        CHECK(has(Text::candidates(track("Hitchcock - Yorushika", "Yorushika", "", 214)), "Yorushika", "Hitchcock", 1));
+    }
     // ---- how a provider's hit is scored ----
     {
         const Candidate exact{"Glass Animals", "Heat Waves"};

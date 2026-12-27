@@ -227,7 +227,12 @@ inline QVector<Candidate> candidates(const Track &t)
     const auto km = kakko.match(title);
     // "Artist - Song" where the player's artist is neither side of the dash is an upload by a channel (a
     // slowed/sped-up edit, a cover): the dash split is the real credit, even when the player lists an album
-    const bool uploader = split && !artist.isEmpty() && similarity(artist, left) < 0.5 && similarity(artist, right) < 0.5;
+    // The bracketed tags are not the credit: "All The Stars (Fletz Remix)" by the player's artist Fletz is the remix of a song by
+    // someone else, so the player's artist is not "the right side" just because its name sits inside the brackets.
+    static const QRegularExpression tags(QStringLiteral(R"(\s*[\(\[\{（【][^\)\]\}）】]*[\)\]\}）】])"));
+    auto core = [](QString x) { const QString c = x.remove(tags).simplified(); return c.isEmpty() ? x.simplified() : c; };
+    const QString leftCore = core(left), rightCore = core(right);
+    const bool uploader = split && !artist.isEmpty() && similarity(artist, leftCore) < 0.5 && similarity(artist, rightCore) < 0.5;
     const bool videoLike = t.album.isEmpty() || uploader;
     if (km.hasMatch() && !km.captured(2).isEmpty()) {
         add(cleanArtist(km.captured(1)), km.captured(2).simplified());
@@ -244,7 +249,7 @@ inline QVector<Candidate> candidates(const Track &t)
     // "平行線 - Eve × suis from ヨルシカ": which side is the artist? The one that looks like the player's artist, or like a credit
     // (two names joined by ×, & or feat.). Only the first two guesses are searched at once, so the likelier order goes first.
     static const QRegularExpression credit(QStringLiteral(R"(\s(?:×|&|x|feat\.?|ft\.?)\s)"), QRegularExpression::CaseInsensitiveOption);
-    const bool rightIsArtist = split && (!artist.isEmpty() ? (similarity(artist, right) >= 0.5 && similarity(artist, right) > similarity(artist, left))
+    const bool rightIsArtist = split && (!artist.isEmpty() ? (similarity(artist, rightCore) >= 0.5 && similarity(artist, rightCore) > similarity(artist, leftCore))
                                                             : (credit.match(right).hasMatch() && !credit.match(left).hasMatch()));
     if (split && videoLike) {
         if (!rightIsArtist)

@@ -2,6 +2,10 @@
 
 Each release's section is used for its GitHub release notes (`.github/workflows/release.yml`), so keep the heading as `## <version>`.
 
+## 3.2.2
+
+- Lyrics: a remix uploaded by the remixer ("Kendrick Lamar, SZA - All The Stars (Fletz Remix)" by Fletz) is no longer read as "artist All The Stars (Fletz Remix)". The remixer's name inside the brackets was mistaken for the artist, so the original song was never searched and the remix got no lyrics.
+
 ## 3.2.1
 
 - Lyrics: another artist's song with the same title and length (a cover, for example) is no longer taken as a confident match. It is still used when nothing better exists, but the other providers are now asked too, so a real match for the playing artist wins.
